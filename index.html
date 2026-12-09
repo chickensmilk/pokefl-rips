@@ -210,7 +210,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 2px;
   <div class="stage" id="stage">
     <div class="aura" id="aura"></div>
     <div class="packwrap idle" id="packwrap"><div class="pbody" id="pbody"></div><div class="leak"></div><div class="lid" id="lidB"></div><div class="lid" id="lid"></div><svg class="seam" id="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#38b6ff"/><stop offset=".3" stop-color="#a78bfa"/><stop offset=".55" stop-color="#ff8a5c"/><stop offset=".8" stop-color="#FFD400"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><polyline id="seamA" fill="none" stroke="url(#sg)" stroke-width="6" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/><polyline id="seamB" fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="head"></div><div class="shine"></div><div class="guide" id="guide"><i></i></div></div>
-    <div class="dim"></div><div class="grays"></div><div class="deck" id="deck"></div><div class="gtxt" id="grailTxt">Grail!</div>
+    <div class="dim"></div><div class="grays"></div><div class="deck" id="deck"></div><div class="gtxt" id="grailTxt">Tidal Wave!</div>
     <div class="flash" id="flash"></div>
     <canvas id="fx"></canvas>
   </div>
@@ -245,8 +245,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 2px;
 </style>
 <section id="v-big" aria-label="Big hit">
   <div class="rays"></div>
-  <div class="eyebrow" style="color:#ffe9a0">Grail pulled</div>
-  <h1>Big hit</h1>
+  <div class="eyebrow" style="color:#ffe9a0">Chase card pulled</div>
+  <h1>Tidal Wave</h1>
   <div id="bigCard" class="cq"></div>
   <div id="bigVal">$0</div>
   <div style="font-weight:600" id="bigName"></div>
@@ -334,9 +334,10 @@ const KEY='pokeflRipsDemo1';
 /* Market price (m): TCGplayer market, or PriceCharting ungraded where TCGplayer has none. Checked Dec 9 2026. Value shown = market rounded up to the next whole dollar. */
 const GRAILS=[{k:'rayquaza',n:'Rayquaza V SR',s:'Blue Sky Stream · JP',m:713.88,src:'PriceCharting'},{k:'lugia',n:'Lugia V SR',s:'Paradigm Trigger · JP',m:512.50},{k:'charizard',n:'Charizard ex SAR',s:'Pokemon Card 151 · JP',m:336.35},{k:'umbreon',n:'Umbreon ex SAR',s:'Terastal Festival ex · JP',m:293.63},{k:'pikachu',n:'Pikachu ex SAR',s:'Super Electric Breaker · JP',m:264.57}].map(g=>({...g,v:up(g.m),img:'img/grail-'+g.k+'.webp'}));
 const OLDG={'Umbreon ex SIR':'Umbreon ex SAR','Rayquaza V Alt Art':'Rayquaza V SR','Lugia V Alt Art':'Lugia V SR','Charizard ex SIR':'Charizard ex SAR','Pikachu ex SIR':'Pikachu ex SAR'};
-const TIERS=[{k:'low',l:'$1 to $5',n:920,min:1,max:5},{k:'mid',l:'$5 to $20',n:60,min:5,max:20},{k:'hit',l:'$20 to $75',n:15,min:20,max:75},{k:'grail',l:'$200 and up',n:5}];
+const TIERS=[{k:'low',l:'Splash · 3 Art Rares, $1 to $5 each',n:985},{k:'hit',l:'Big Wave · a $20 to $75 card',n:10},{k:'grail',l:'Tidal Wave · a $265 to $714 chase card',n:5}];
 const SETS=['Prismatic Evolutions','Surging Sparks','Stellar Crown','Twilight Masquerade','Paldean Fates','151','Obsidian Flames','Journey Together','Destined Rivals'];
-const RAR={mid:['Ultra Rare','Illustration Rare','Full Art'],hit:['Special Illustration','Hyper Rare','Alt Art']};
+/* Big Wave cards: TCGplayer market price checked Dec 9 2026 (Pikachu pair Dec 8). Art still to come. */
+const HITS=[['Espeon ex SAR','Terastal Festival ex',54.56],['Leafeon ex SAR','Terastal Festival ex',51.10],['Vaporeon ex SAR','Terastal Festival ex',49.19],['Glaceon ex SAR','Terastal Festival ex',47.88],['Flareon ex SAR','Terastal Festival ex',37.00],['Jolteon ex SAR','Terastal Festival ex',34.24],['Eevee ex SAR','Terastal Festival ex',28.57],['Roaring Moon ex SAR','Terastal Festival ex',22.16],['Pikachu ex UR','Super Electric Breaker',74.04],['Pikachu ex SR','Super Electric Breaker',27.05]].map(([n,s,m])=>({n,s:s+' · JP',m,v:up(m)}));
 const BUND=[{p:1,price:12.99},{p:5,price:59.99,bv:1},{p:10,price:114.99}];
 const SG=[['gholdengo','Gholdengo AR','MEGA Expansion 30th Celebration',1.76],['togekiss','Togekiss AR','MEGA Dream ex',1.46],['spiritomb',"Cynthia's Spiritomb AR",'MEGA Dream ex',1.61],['rotom','Fan Rotom AR','MEGA Dream ex',0.72],['marshadow','Marshadow AR','Mega Brave',2.37],['zamazenta','Zamazenta AR','Glory of Team Rocket',1.73],['lycanroc','Lycanroc AR','MEGA Expansion 30th Celebration',1.77],['alakazam','Alakazam AR','Mega Symphonia',2.77],['dreepy','Dreepy AR','MEGA Dream ex',1.16],
 /* added Dec 9: market price not yet checked, provisional $2 */
@@ -424,7 +425,7 @@ function drawPack(){
   let top;
   if(k==='grail'){const g=pick(GRAILS);top={n:g.n,s:g.s,v:g.v,img:g.img,tier:'grail'}}
   else if(k==='low'){const r=pickFresh([]);top={n:r.n,s:r.s,v:r.v,img:r.img,tier:'low'}}
-  else{const t=TIERS.find(x=>x.k===k);top={n:pick(RAR[k]),s:pick(SETS),v:rnd(t.min,t.max),tier:k}}
+  else{const h=pick(HITS);top={n:h.n,s:h.s,v:h.v,tier:'hit'}}
   const rest=[];for(let i=0;i<2;i++){const r=pickFresh([top.n,...rest.map(x=>x.n)]);rest.push({n:r.n,s:r.s,v:r.v,img:r.img,tier:'base'})}
   const id='R-'+S.next++;const cards=[rest[0],top,rest[1]].map((c,i)=>({...c,id:id+'-'+(i+1),rip:id}));
   S.credits--;S.pulls.push(...cards);S.rips.push({id,t:new Date().toLocaleString(),cards});if(!bulk)save();return{id,cards};
@@ -590,7 +591,7 @@ function layout(){
   const big=c.tier==='hit'||c.tier==='grail';
   if(top.classList.contains('back')){
     $('#cinfo').style.opacity=0;
-    if(big){setAura(c.tier,true);$('#ciHelp').textContent='Something big. Tap to reveal';later(()=>{sfx.swell();buzz(15)},350)}
+    if(big){setAura(c.tier,true);$('#ciHelp').textContent=c.tier==='grail'?'A Tidal Wave is coming. Tap to reveal':'Big Wave incoming. Tap to reveal';later(()=>{sfx.swell();buzz(15)},350)}
     else{setAura(c.tier);later(()=>reveal(top,c),deckIdx===0?520:120)}
   }else{setAura(c.tier);showInfo(c,top)}
 }
