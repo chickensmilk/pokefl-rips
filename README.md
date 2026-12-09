@@ -2,6 +2,8 @@
 
 Demo of the PokeFL pack-ripping app, planned for rips.pokefl.com.
 
+Live demo: https://chickensmilk.github.io/pokefl-rips/
+
 It is one static page: `index.html` plus images (`img/`), fonts (`fonts/`) and sounds (`snd/`). There is no build step. Open `index.html` through any web server, or deploy the folder as-is.
 
 ## Status
