@@ -58,6 +58,8 @@ main{flex:1;padding:0 16px 118px}
 
 /* cards: the photo is the card; rarity is a glow, not a frame */
 .card{--tc:var(--silver);position:relative;display:block;width:100%;aspect-ratio:707/990;border-radius:4.7%/3.4%;filter:drop-shadow(0 6px 10px #0009)}
+img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}.card img,.face img,.packwrap img,.pk img{pointer-events:none}
+.bc,.v3d,.slot,.chs,.pull{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .card img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;user-select:none;-webkit-user-drag:none}
 .card::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 1px color-mix(in srgb,var(--tc) 55%,transparent),0 0 18px -2px color-mix(in srgb,var(--tc) 60%,transparent);pointer-events:none}
 .t-base,.t-low{--tc:var(--silver)}.t-mid{--tc:var(--sky)}.t-hit{--tc:var(--purple)}.t-grail{--tc:var(--y)}
@@ -302,7 +304,8 @@ form input{width:100%;font:16px var(--text);padding:12px 14px;border-radius:12px
   <div class="scroller" id="grailsLeft" tabindex="0" aria-label="Grails in this batch"></div>
   <div class="sec"><h3>How every draw works</h3><div class="steps"><div><b>Sealed</b>The batch contents are fixed before sales start.</div><div><b>Shuffled</b>Each pack draws at random from what is left.</div><div><b>Logged</b>Every rip gets an ID you can look up below.</div></div></div>
   <div class="sec"><h3>Verify a rip</h3><div class="ver"><input id="verIn" placeholder="Rip ID, e.g. R-1001" aria-label="Rip ID"><button class="btn blue" id="verBtn" style="width:auto;font-size:18px">Look up</button></div><div id="verOut" style="margin-top:10px"></div></div>
-  <p class="note" style="text-align:center;margin-top:18px">18+ only. Every pack contains real cards. Demo batch with sample values.</p>
+  <p style="text-align:center;margin-top:14px"><button class="link" id="resetBtn">Reset demo (clear vault, refill 1,000 packs)</button></p>
+  <p class="note" style="text-align:center;margin-top:4px">18+ only. Every pack contains real cards. Demo batch with sample values.</p>
 </section>
 
 </main>
@@ -335,13 +338,16 @@ const TIERS=[{k:'low',l:'$1 to $5',n:920,min:1,max:5},{k:'mid',l:'$5 to $20',n:6
 const SETS=['Prismatic Evolutions','Surging Sparks','Stellar Crown','Twilight Masquerade','Paldean Fates','151','Obsidian Flames','Journey Together','Destined Rivals'];
 const RAR={mid:['Ultra Rare','Illustration Rare','Full Art'],hit:['Special Illustration','Hyper Rare','Alt Art']};
 const BUND=[{p:1,price:12.99},{p:5,price:59.99,bv:1},{p:10,price:114.99}];
-const SG=[['gholdengo','Gholdengo AR','MEGA Expansion 30th Celebration',1.76],['togekiss','Togekiss AR','MEGA Dream ex',1.46],['spiritomb',"Cynthia's Spiritomb AR",'MEGA Dream ex',1.61],['rotom','Fan Rotom AR','MEGA Dream ex',0.72],['marshadow','Marshadow AR','Mega Brave',2.37],['zamazenta','Zamazenta AR','Glory of Team Rocket',1.73],['lycanroc','Lycanroc AR','MEGA Expansion 30th Celebration',1.77],['alakazam','Alakazam AR','Mega Symphonia',2.77],['dreepy','Dreepy AR','MEGA Dream ex',1.16]].map(([k,n,s,m])=>({k,n,s:s+' · JP',m,v:up(m),img:'img/single-'+k+'.webp'}));
-const fresh=()=>({v:5,credits:5,left:Object.fromEntries(TIERS.map(t=>[t.k,t.n])),grails:GRAILS.map(g=>g.n),pulls:[],rips:[],shipments:[],next:1001,freeShip:1});
+const SG=[['gholdengo','Gholdengo AR','MEGA Expansion 30th Celebration',1.76],['togekiss','Togekiss AR','MEGA Dream ex',1.46],['spiritomb',"Cynthia's Spiritomb AR",'MEGA Dream ex',1.61],['rotom','Fan Rotom AR','MEGA Dream ex',0.72],['marshadow','Marshadow AR','Mega Brave',2.37],['zamazenta','Zamazenta AR','Glory of Team Rocket',1.73],['lycanroc','Lycanroc AR','MEGA Expansion 30th Celebration',1.77],['alakazam','Alakazam AR','Mega Symphonia',2.77],['dreepy','Dreepy AR','MEGA Dream ex',1.16],
+/* added Dec 9: market price not yet checked, provisional $2 */
+["dustox","Dustox AR","MEGA Dream ex",2],["silvally","Silvally AR","Abyss Eye",2],["dhelmise","Dhelmise AR","Abyss Eye",2],["steelix","Steelix AR","Mega Brave",2],["cutiefly","Cutiefly AR","Cyber Judge",2],["medicham","Medicham AR","MEGA Dream ex",2],["kommoo","Kommo-o AR","MEGA Expansion 30th Celebration",2],["toucannon","Toucannon AR","Abyss Eye",2],["zarude","Zarude AR","Abyss Eye",2],["toxtricity","Toxtricity AR","MEGA Expansion 30th Celebration",2],["heliolisk","Heliolisk AR","MEGA Dream ex",2],["obstagoon","Galarian Obstagoon AR","MEGA Dream ex",2],["fomantis","Fomantis AR","Abyss Eye",2],["orthworm","Orthworm AR","Snow Hazard",2],["budew","Budew AR","MEGA Dream ex",2],["magcargo","Ethan's Magcargo AR","MEGA Dream ex",2],["exeggutor","Alolan Exeggutor AR","MEGA Expansion 30th Celebration",2],["bronzor","Bronzor AR","Wild Force",2],["drakloak","Drakloak AR","MEGA Dream ex",2],["trevenant","Hop's Trevenant AR","MEGA Dream ex",2],["rotom2","Rotom AR","Heat Wave Arena",2],["meltan","Meltan AR","Cyber Judge",2],["scraggy","Scraggy AR","MEGA Expansion 30th Celebration",2],["snover","Snover AR","Mega Symphonia",2]].map(([k,n,s,m])=>({k,n,s:s+' · JP',m,v:up(m),img:'img/single-'+k+'.webp'}));
+const fresh=()=>({v:6,credits:5,left:Object.fromEntries(TIERS.map(t=>[t.k,t.n])),grails:GRAILS.map(g=>g.n),pulls:[],rips:[],shipments:[],next:1001,freeShip:1});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.left)S=fresh();
 if(S.v!==2){const old=c=>c.slab||/img\/(slab|card)-/.test(c.img||'');S.pulls=(S.pulls||[]).filter(c=>!old(c));S.rips=(S.rips||[]).filter(r=>!r.cards.some(old));S.v=2}
 if(S.v<3){const fix=c=>{const g=SG.find(x=>x.n===c.n)||GRAILS.find(x=>x.n===c.n);c.v=g?g.v:up(c.v)};S.pulls.forEach(fix);S.rips.forEach(r=>r.cards.forEach(fix));S.v=3}
 if(S.v<4){const fix=c=>{const g=GRAILS.find(x=>x.n===(OLDG[c.n]||c.n));if(g&&c.tier==='grail'){c.n=g.n;c.s=g.s;c.v=g.v;c.img=g.img}};S.grails=S.grails.map(n=>OLDG[n]||n);S.pulls.forEach(fix);S.rips.forEach(r=>r.cards.forEach(fix));S.v=4}
+if(S.v<6)S=fresh();
 if(S.v<5){S.left=Object.fromEntries(TIERS.map(t=>[t.k,t.k==='grail'?S.grails.length:t.n]));S.v=5}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rnd=(a,b)=>Math.ceil(a+Math.random()*(b-a));
@@ -357,7 +363,7 @@ const chaseRow=()=>GRAILS.map(g=>{const inn=S.grails.includes(g.n);return`<butto
 function coins(v,ms){if(!ac())return;loadSmp();if(!SMP.short)return;const d=ms/1000,n=v<5?1:v<20?3:v<100?5:7;for(let k=0;k<n;k++)play('short',k/n*d+Math.random()*.03,.2+.1*k/n,1.25+Math.random()*.35);if(v>=20)play('long',d*.85,.3,1.15)}
 function countUp(el,v,ms=650){if(v>0)coins(v,ms);if(calm){el.textContent=money(v);return}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=money(v*e);if(p<1)requestAnimationFrame(f);else el.textContent=money(v)};requestAnimationFrame(f)}
 
-let bSel=1;
+let bSel=1,vaultN=30;
 function render(){
   const tl=total(),gl=S.grails.length,un=S.pulls.filter(p=>!p.shipped);
   $('#credN').innerHTML=`<b>${S.credits}</b> ${S.credits===1?'pack':'packs'}`;
@@ -379,22 +385,26 @@ function render(){
   $('#ripBtn').hidden=!can;$('#packDock').style.gridTemplateColumns=can?'auto 1fr':'1fr';
   $('#ripBtn').textContent=`Rip now · ${S.credits} left`;
   $('#sPacks').textContent=S.credits;$('#sCards').textContent=un.length;$('#sVal').textContent=money(un.reduce((a,p)=>a+p.v,0));
-  $('#pullGrid').innerHTML=un.length?un.slice().sort((a,b)=>b.v-a.v).map(p=>`<button class="slot" data-card="${esc(p.id)}">${card(p)}<b>${money(p.v)}</b><span>${esc(p.n)}</span></button>`).join(''):`<div class="empty" style="grid-column:1/-1">Your vault is empty.<br>Rip a pack to start your collection.</div>`;
+  const srt=un.slice().sort((a,b)=>b.v-a.v),shown=srt.slice(0,vaultN);
+  $('#pullGrid').innerHTML=un.length?shown.map(p=>`<button class="slot" data-card="${esc(p.id)}">${card(p)}<b>${money(p.v)}</b><span>${esc(p.n)}</span></button>`).join('')+(srt.length>vaultN?`<button class="btn ghost" id="moreBtn" style="grid-column:1/-1;font-size:18px">Show more · ${srt.length-vaultN} left</button>`:''):`<div class="empty" style="grid-column:1/-1">Your vault is empty.<br>Rip a pack to start your collection.</div>`;
   $('#shipNote').textContent=un.length?(S.freeShip?'1 free shipment included':'Next shipment $4.99, or free with 5+ unshipped packs'):'';
   $('#toShip').hidden=!un.length;$('#toShip').parentElement.style.gridTemplateColumns=un.length?'auto 1fr':'1fr';
   $('#vaultRip').textContent=S.credits?`Rip a pack · ${S.credits} left`:'Get packs';
   $('#shippedNote').textContent=S.shipments.length?`${plural(S.shipments.length,'shipment')} requested · ${S.shipments.reduce((a,s)=>a+s.n,0)} cards`:'';
 }
-function go(v){
+function go(v){if(v!=='pulls')vaultN=30;
   render();
   $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
   if(v==='ship')shipView();
   scrollTo(0,0);
 }
+addEventListener('contextmenu',e=>{if(!e.target.closest('input'))e.preventDefault()});addEventListener('dragstart',e=>e.preventDefault());
 document.addEventListener('click',e=>{
   const bt=e.target.closest('button,a.link');if(bt&&!bt.matches('#muteBtn,#muteBtn2,#vFlip,#buyBtn,#sheetClose,#skipBtn,#ripAllBtn')&&!bt.closest('#shipForm'))bt.matches('[data-card],[data-grail]')?0:bt.classList.contains('gold')?sfx.press():sfx.tap();
   const g=e.target.closest('[data-go]');if(g&&!g.disabled){e.preventDefault();closeRip();go(g.dataset.go)}
+  if(e.target.closest('#moreBtn')){vaultN+=30;render();return}
+  if(e.target.closest('#resetBtn')){S=fresh();save();vaultN=30;go('home');return}
   const b=e.target.closest('[data-b]');if(b){bSel=+b.dataset.b;render()}
   const c=e.target.closest('[data-card]');if(c)openSheet(c.dataset.card);
   const gr=e.target.closest('[data-grail]');if(gr){const g=GRAILS.find(x=>x.k===gr.dataset.grail);openViewer({...g,tier:'grail'},S.grails.includes(g.n)?'Chase card · still in this batch':'Chase card · already pulled from this batch')}
@@ -403,7 +413,7 @@ const ripOrShop=()=>{if(S.credits&&total())openRip();else go('pack')};
 $('#homeCta').onclick=ripOrShop;$('#vaultRip').onclick=ripOrShop;
 
 /* A card can't appear twice in one pack. Cards pulled in the last few packs are far less likely to come up again. */
-function pickFresh(skip){const recent=S.pulls.slice(-12).map(p=>p.n),last=recent.slice(-6);
+function pickFresh(skip){const recent=S.pulls.slice(-45).map(p=>p.n),last=recent.slice(-24);
   const pool=SG.filter(x=>!skip.includes(x.n)),w=pool.map(x=>last.includes(x.n)?.08:recent.includes(x.n)?.35:1);let r=Math.random()*w.reduce((a,b)=>a+b,0);
   for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}return pool[pool.length-1]}
 function drawPack(){
@@ -630,7 +640,8 @@ function showResult(rips){
   $('#resId').textContent=rips.length===1?`Rip ${rips[0].id}`:`${rips.length} packs ripped`;
   if(rips.length===1){const o=rips[0].cards.slice().sort((a,b)=>a.v-b.v),lay=[o[0],o[2],o[1]];
     $('#resBody').innerHTML=`<div class="res">${lay.map(c=>`<button class="slot ${c===best?'best':''}" data-card="${esc(c.id)}">${card(c,{big:c===best})}<b>${money(c.v)}</b><span>${esc(c.n)}</span></button>`).join('')}</div>`;
-  }else $('#resBody').innerHTML=`<div class="grid">${cards.slice().sort((a,b)=>b.v-a.v).map(c=>`<button class="slot" data-card="${esc(c.id)}">${card(c)}<b>${money(c.v)}</b><span>${esc(c.n)}</span></button>`).join('')}</div>`;
+  }else $('#resBody').innerHTML=`<div class="grid">${cards.slice().sort((a,b)=>b.v-a.v).slice(0,30).map(c=>`<button class="slot" data-card="${esc(c.id)}">${card(c)}<b>${money(c.v)}</b><span>${esc(c.n)}</span></button>`).join('')}</div>`;
+  if(cards.length>30)$('#resBody').insertAdjacentHTML('beforeend',`<p class="note" style="text-align:center;margin-top:12px">Top 30 of ${cards.length} cards shown. The rest are in your vault.</p>`);
   $('#resBody').insertAdjacentHTML('beforeend',`<div class="total"><div class="eyebrow">${rips.length===1?'Pack value':'Total value'}</div><div class="big" id="resSum">${money(0)}</div></div>`);
   $('#nextBtn').textContent=S.credits&&total()?`Rip next · ${S.credits} left`:'Get more packs';
   go('result');countUp($('#resSum'),sum,700);
