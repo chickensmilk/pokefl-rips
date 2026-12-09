@@ -202,7 +202,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 2px;
 .cinfo b{display:block;font-size:19px;line-height:1.2}.cinfo small{color:#dbe7ff;font-size:13px;font-weight:500}
 .cval{font-family:var(--disp);font-style:italic;font-weight:800;font-size:38px;line-height:1;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cval.big{color:var(--y);text-shadow:0 0 24px #ffd40088}
-.dots{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}.dots i{width:22px;height:4px;border-radius:4px;background:#ffffff26;transition:background .3s}.dots i.on{background:#fff}
+.dots{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}.dots i{width:22px;height:4px;border-radius:4px;background:#ffffff26;transition:background .3s}.dots i.on{background:#fff}.dots.num{font-weight:700;font-size:14px;letter-spacing:.5px;color:#fff}.rsh{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:360px;margin:18px auto 0}.rsh .btn{font-size:18px;background:#0a5fd0d9;border:2px solid #ffffff8c;color:#fff;text-shadow:none}:root[data-theme=night] .rsh .btn{background:#16245ee6}
 .help{color:#e3eeff;font-size:13px;font-weight:500;min-height:20px}
 </style>
 <section id="v-rip" aria-label="Rip a pack">
@@ -215,8 +215,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 2px;
     <canvas id="fx"></canvas>
   </div>
   <div class="ripfoot">
-    <div id="swipeBox"><h2>Swipe to rip</h2><div class="help" style="margin-top:4px" id="ripHelp">Slice across the top of the pack. Go as slow as you like</div><button class="link" id="ripAllBtn" style="color:#cfe0ff"></button></div>
-    <div id="deckInfo" hidden><div class="cinfo" id="cinfo"><div><b id="ciName"></b><small id="ciSet"></small></div><div class="cval" id="ciVal"></div></div><div class="dots" id="dots"></div><div class="help" id="ciHelp" aria-live="polite"></div></div>
+    <div id="swipeBox"><h2 id="ripH">Swipe to rip</h2><div class="help" style="margin-top:4px" id="ripHelp">Slice across the top of the pack. Go as slow as you like</div><button class="link" id="ripAllBtn" style="color:#cfe0ff"></button></div>
+    <div id="deckInfo" hidden><div class="cinfo" id="cinfo"><div><b id="ciName"></b><small id="ciSet"></small></div><div class="cval" id="ciVal"></div></div><div class="dots" id="dots"></div><div class="help" id="ciHelp" aria-live="polite"></div><button class="link" id="revAllBtn" style="color:#cfe0ff" hidden>Reveal all · skip to the hits</button></div>
   </div>
 </section>
 
@@ -228,9 +228,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 2px;
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;margin-top:16px}.grid .slot{text-align:left}.grid button.slot{padding:0}
 </style>
 <section class="view" id="v-result">
-  <div style="text-align:center"><div class="eyebrow" style="margin-top:20px" id="resId"></div><h1 class="title" style="margin-top:4px">In your vault</h1></div>
+  <div style="text-align:center"><div class="eyebrow" style="margin-top:20px" id="resId"></div><h1 class="title" style="margin-top:4px" id="resTitle">In your vault</h1></div>
   <div id="resBody"></div>
-  <div class="dock"><button class="btn gold" id="nextBtn"></button><div style="display:flex;justify-content:center;gap:8px"><button class="link" data-go="pulls">View vault</button><button class="link" data-go="ship">Ship cards</button></div></div>
+  <div class="dock"><button class="btn gold" id="nextBtn"></button><div style="display:flex;justify-content:center;gap:8px" id="resLinks"><button class="link" data-go="pulls">View vault</button><button class="link" data-go="ship">Ship cards</button></div></div>
 </section>
 
 <style>
@@ -250,7 +250,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 2px;
   <div id="bigCard" class="cq"></div>
   <div id="bigVal">$0</div>
   <div style="font-weight:600" id="bigName"></div>
-  <div style="width:100%;max-width:360px;display:grid;gap:8px;margin-top:6px"><button class="btn gold" id="bigKeep">Keep ripping</button><button class="btn ghost" id="shareBtn" style="font-size:18px">Copy to share</button></div>
+  <div style="width:100%;max-width:360px;display:grid;gap:8px;margin-top:6px"><button class="btn gold" id="bigKeep">Keep ripping</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn ghost" id="bigReplay" style="font-size:18px">Replay</button><button class="btn ghost" id="shareBtn" style="font-size:18px">Share</button></div></div>
   <div id="copied" aria-live="polite"></div>
 </section>
 
@@ -409,6 +409,9 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#resetBtn')){S=fresh();save();vaultN=30;go('home');return}
   const b=e.target.closest('[data-b]');if(b){bSel=+b.dataset.b;render()}
   const c=e.target.closest('[data-card]');if(c)openSheet(c.dataset.card);
+  const sv=e.target.closest('[data-sv]');if(sv&&resCards[+sv.dataset.sv])openViewer(resCards[+sv.dataset.sv],'Shared rip');
+  if(e.target.closest('#replayBtn,#bigReplay')&&lastSess){$('#v-big').classList.remove('on');openRip({replay:lastSess,auto:true});return}
+  if(e.target.closest('#shareRipBtn')){shareRip($('#shareMsg'));return}
   const gr=e.target.closest('[data-grail]');if(gr){const g=GRAILS.find(x=>x.k===gr.dataset.grail);openViewer({...g,tier:'grail'},'Chase card · can be pulled from any pack')}
 });
 const ripOrShop=()=>{if(S.credits&&total())openRip();else go('pack')};
@@ -519,7 +522,19 @@ const rel=(el,fy)=>{const r=el.getBoundingClientRect(),s=stage.getBoundingClient
 addEventListener('resize',()=>{if($('#v-rip').classList.contains('on'))sizeFx()});
 
 /* ---------- the rip ---------- */
-let cur=null,deckCards=[],deckIdx=0,timers=[];
+let cur=null,deckCards=[],deckIdx=0,timers=[],ripN=1,replayS=null,lastSess=null,resCards=[];
+const isBig=c=>c.tier==='hit'||c.tier==='grail';
+/* the short version of a rip that gets replayed and shared: one pack plays in full, a multi-pack rip plays a couple of lead-in cards and then every hit */
+function reel(s){if(s.cards.length<=3||s.shared)return s.cards.slice();const hits=s.cards.filter(isBig).sort((a,b)=>a.v-b.v).slice(-10),rest=s.cards.filter(c=>!isBig(c)).sort((a,b)=>b.v-a.v).slice(0,hits.length?2:3);return[...rest,...hits]}
+const CODE=c=>{if(c.tier==='grail'){const g=GRAILS.find(x=>x.n===c.n);if(g)return'g.'+g.k}if(c.tier==='hit'){const h=HITS.find(x=>x.n===c.n);if(h)return'h.'+h.k}const b=SG.find(x=>x.n===c.n);return b?'s.'+b.k:null};
+const DECODE=q=>{const t=q[0],x=(t==='g'?GRAILS:t==='h'?HITS:SG).find(y=>y.k===q.slice(2));return x?{n:x.n,s:x.s,v:x.v,img:x.img,tier:t==='g'?'grail':t==='h'?'hit':'base'}:null};
+const shareURL=s=>location.href.split('#')[0]+'#rip='+[String(s.id).replace(/[^\w-]/g,''),s.n,reel(s).map(CODE).filter(Boolean).join('_')].join('~');
+function fromHash(){const m=/^#rip=([\w-]+)~(\d+)~([\w.\-]+)$/.exec(location.hash);if(!m)return null;const cards=m[3].split('_').map(DECODE).filter(Boolean).slice(0,13);if(!cards.length)return null;cards.forEach((c,i)=>c.id='S'+i);return{id:m[1],n:Math.max(1,Math.min(50,+m[2])),cards,rips:[],shared:true}}
+async function shareRip(el){const s=lastSess;if(!s)return;const url=shareURL(s),best=s.cards.slice().sort((a,b)=>b.v-a.v)[0],text=`Watch this PokeFL rip: ${best.n} (${money(best.v)})`;
+  try{if(navigator.share){await navigator.share({title:'PokeFL Rips',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+' '+url);el.textContent='Link copied. Paste it anywhere.'}catch(e){el.textContent=url}}
+function ensureCur(){if(cur)return;if(replayS)cur={id:replayS.id,rips:replayS.rips,cards:reel(replayS).map(c=>({...c})),n:replayS.n,replay:true,src:replayS};
+  else{const rs=[],n=Math.max(1,Math.min(ripN,S.credits,50));bulk=true;for(let i=0;i<n;i++)rs.push(drawPack());bulk=false;save();cur={id:rs[0].id,rips:rs,cards:rs.flatMap(r=>r.cards),n:rs.length};lastSess=cur;$('#ripLeft').innerHTML=rs.length>1?`<b>${rs.length}</b> packs · ${rs.length*3} cards`:`<b>${S.credits}</b> ${S.credits===1?'pack':'packs'} left`}render()}
 const later=(f,ms)=>timers.push(setTimeout(f,calm?Math.min(ms,60):ms));
 const pw=$('#packwrap'),lid=$('#lid'),pbody=$('#pbody'),seam=$('#seam'),deck=$('#deck'),aura=$('#aura');
 let pts=[],curY=9.3;
@@ -528,16 +543,17 @@ let pts=[],curY=9.3;
 const PACKIMG='<img src="img/pack-singles.webp" alt="" draggable="false">';
 const AURA={base:['#5c8dff',.2],low:['#5c8dff',.22],mid:['#38b6ff',.4],hit:['#a78bfa',.55],grail:['#FFD400',.6]};
 const setAura=(t,pulse)=>{const a=AURA[t]||AURA.base;aura.style.setProperty('--ac',a[0]);aura.style.setProperty('--ao',a[1]);aura.classList.toggle('pulse',!!pulse)};
-function openRip(){if(!S.credits||!total())return;sfx.open();$('#v-rip').classList.add('on');document.body.classList.add('ripping');resetStage()}
+function openRip(o){o=o||{};if(!o.replay&&(!S.credits||!total()))return;replayS=o.replay||null;ripN=1;if(!o.quiet)sfx.open();$('#v-rip').classList.add('on');document.body.classList.add('ripping');resetStage();if(replayS&&o.auto)later(()=>{if(!cur&&!tp)startAuto()},520)}
+function startAuto(){if(cur||tearing)return;if(!tp){curY=6+Math.random()*8;pts=[[0,curY]]}pw.classList.remove('idle');$('#guide').hidden=true;autoTear()}
 function closeRip(){$('#v-rip').classList.remove('on');document.body.classList.remove('ripping');tearStop();timers.forEach(clearTimeout);timers=[]}
 function resetStage(){
   cur=null;deckCards=[];deckIdx=0;timers.forEach(clearTimeout);timers=[];
   pbody.innerHTML=PACKIMG;lid.innerHTML=PACKIMG;lidB.innerHTML=PACKIMG;pbody.style.clipPath='none';pts=[];curY=9.3;pw.style.setProperty('--hy','9.3%');$('#seamA').setAttribute('points','');$('#seamB').setAttribute('points','');$('#v-rip').classList.remove('grail','lit');$('#grailTxt').classList.remove('show');stage.classList.remove('rumble');lid.className='lid';lid.style.transform='';tp=0;lastCrack=0;
-  pw.className='packwrap idle';pw.style.setProperty('--p','0%');pw.style.setProperty('--o','0');pw.style.setProperty('--h','0');lidB.style.clipPath='polygon(0 0,0 0,0 0)';lid.style.clipPath='polygon(0 0,0 0,0 0)';tearStop();$('#ripHelp').textContent='Slice across the top of the pack. Go as slow as you like';
+  pw.className='packwrap idle';pw.style.setProperty('--p','0%');pw.style.setProperty('--o','0');pw.style.setProperty('--h','0');lidB.style.clipPath='polygon(0 0,0 0,0 0)';lid.style.clipPath='polygon(0 0,0 0,0 0)';tearStop();$('#ripHelp').textContent=replayS?'Tap the pack to watch the rip':'Slice across the top of the pack. Go as slow as you like';$('#ripH').textContent=replayS?(replayS.shared?'Watch this rip':'Replay'):'Swipe to rip';$('#revAllBtn').hidden=true;$('#dots').className='dots';
   deck.innerHTML='';deck.classList.remove('on');endTilt();setAura('base');
   $('#swipeBox').hidden=false;$('#deckInfo').hidden=true;$('#guide').hidden=false;
-  $('#ripLeft').innerHTML=`<b>${S.credits}</b> ${S.credits===1?'pack':'packs'} left`;
-  $('#ripAllBtn').textContent=S.credits>50?'Open 50 at once':`Open all ${S.credits} at once`;$('#ripAllBtn').hidden=S.credits<2;
+  $('#ripLeft').innerHTML=replayS?(replayS.shared?'Shared rip':'Replay'):`<b>${S.credits}</b> ${S.credits===1?'pack':'packs'} left`;
+  $('#ripAllBtn').textContent=S.credits>50?'Open 50 at once':`Open all ${S.credits} at once`;$('#ripAllBtn').hidden=!!replayS||S.credits<2;
   sizeFx();
 }
 let tearing=null,lastCrack=0,tp=0,lastX=0;
@@ -567,7 +583,7 @@ const endTear=()=>{if(!tearing)return;const t=tearing;tearing=null;tearIdle();
   else{$('#ripHelp').textContent=tp>0?'Keep going. Pick up where you left off':'Slice across the top of the pack. Go as slow as you like'}};
 pw.addEventListener('pointerup',endTear);pw.addEventListener('pointercancel',endTear);
 function complete(){
-  if(cur)return;cur=drawPack();render();
+  if(cur)return;ensureCur();
   $('#guide').hidden=true;$('#swipeBox').hidden=true;
   tearStop();if(!pts.length){curY=6+Math.random()*8}peel(1);sfx.rip();buzz(25);
   lid.classList.add('fly');lid.style.transform='translate(55%,-170%) rotate(40deg)';
@@ -576,18 +592,19 @@ function complete(){
   later(buildDeck,360);
 }
 function buildDeck(){
-  deckCards=cur.cards.slice().sort((a,b)=>a.v-b.v);deckIdx=0;
+  deckCards=cur.cards.slice().sort((a,b)=>(isBig(a)-isBig(b))||a.v-b.v);deckIdx=0;
   deck.innerHTML=deckCards.map((c,i)=>{const hid=i===0||c.tier==='hit'||c.tier==='grail';
-    return`<div class="bc t-${c.tier} ${hid?'back':''}" data-i="${i}" style="z-index:${10-i};transform:translateY(34%) scale(.42);opacity:0"><div class="fl"><div class="face f">${c.img?`<img src="${c.img}" alt="${esc(c.n)}" draggable="false">`:`<div class="card plate cq t-${c.tier}" style="height:100%;filter:none"><div class="pl"><i></i><b>${esc(c.n)}</b><small>${esc(c.s)}</small></div></div>`}<i class="gl"></i></div><div class="face b"><img src="img/back.webp" alt="" draggable="false"></div></div></div>`}).join('');
-  $('#dots').innerHTML=deckCards.map(()=>'<i></i>').join('');
+    return`<div class="bc t-${c.tier} ${hid?'back':''}" data-i="${i}" style="z-index:${999-i};${i>7?'display:none;':''}transform:translateY(34%) scale(.42);opacity:0"><div class="fl"><div class="face f">${c.img?`<img src="${c.img}" alt="${esc(c.n)}" draggable="false">`:`<div class="card plate cq t-${c.tier}" style="height:100%;filter:none"><div class="pl"><i></i><b>${esc(c.n)}</b><small>${esc(c.s)}</small></div></div>`}<i class="gl"></i></div><div class="face b"><img src="img/back.webp" alt="" draggable="false"></div></div></div>`}).join('');
+  const many=deckCards.length>12;$('#dots').className=many?'dots num':'dots';$('#dots').innerHTML=many?'':deckCards.map(()=>'<i></i>').join('');
   deck.classList.add('on');$('#deckInfo').hidden=false;$('#cinfo').style.opacity=0;$('#ciHelp').textContent='';sfx.rise();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{layout();later(()=>pw.classList.add('gone'),160)}));
 }
 function layout(){
   const els=[...deck.children];
-  els.forEach((el,i)=>{const k=i-deckIdx;if(k<0)return;el.classList.toggle('top',k===0);el.style.opacity=1;
+  els.forEach((el,i)=>{const k=i-deckIdx;if(k<0){if(k<-2)el.style.display='none';return}if(k>7){el.style.display='none';return}if(el.style.display==='none'){el.style.display='';void el.offsetWidth}el.classList.toggle('top',k===0);el.style.opacity=1;
     el.style.transform=k===0?'none':`translate(calc(var(--fan) * ${k*9}px),calc(${k*9}px * (1 - var(--fa,0)))) scale(calc(1 - ${k*.035} * (1 - var(--fa,0)))) rotate(calc(${k%2?1.6:-1.6}deg * (1 - var(--fa,0))))`});
-  $$('#dots i').forEach((d,i)=>d.classList.toggle('on',i<=deckIdx));
+  if(deckCards.length>12)$('#dots').textContent=`${deckIdx+1} of ${deckCards.length}`;else $$('#dots i').forEach((d,i)=>d.classList.toggle('on',i<=deckIdx));
+  $('#revAllBtn').hidden=!(deckCards.length>3&&deckIdx<deckCards.length-1);
   const c=deckCards[deckIdx],top=els[deckIdx];if(!c||!top)return;
   const big=c.tier==='hit'||c.tier==='grail';
   if(top.classList.contains('back')){
@@ -638,25 +655,33 @@ deck.addEventListener('pointerup',()=>{if(!hold)return;const {el,dx,dy,t,mode,ti
 deck.addEventListener('pointercancel',()=>{if(hold){clearTimeout(hold.timer);hold.el.style.transition='';hold.el.style.transform='none';hold=null}endTilt()});
 function fly(el,dir){$('#v-rip').classList.remove('grail','lit');$('#grailTxt').classList.remove('show');el.classList.remove('top');el.style.transform=`translate(${dir*130}vw,-40px) rotate(${dir*28}deg)`;el.style.opacity=0;sfx.slide();
   deckIdx++;if(deckIdx>=deckCards.length)later(finish,340);else layout()}
-function finish(){if(!cur)return;const r=cur;closeRip();showResult([r])}
-function showResult(rips){
-  const cards=rips.flatMap(r=>r.cards),best=cards.slice().sort((a,b)=>b.v-a.v)[0],sum=cards.reduce((a,c)=>a+c.v,0);
-  $('#resId').textContent=rips.length===1?`Rip ${rips[0].id}`:`${rips.length} packs ripped`;
-  if(rips.length===1){const o=rips[0].cards.slice().sort((a,b)=>a.v-b.v),lay=[o[0],o[2],o[1]];
-    $('#resBody').innerHTML=`<div class="res">${lay.map(c=>`<button class="slot ${c===best?'best':''}" data-card="${esc(c.id)}">${card(c,{big:c===best})}<b>${money(c.v)}</b><span>${esc(c.n)}</span></button>`).join('')}</div>`;
-  }else $('#resBody').innerHTML=`<div class="grid">${cards.slice().sort((a,b)=>b.v-a.v).slice(0,30).map(c=>`<button class="slot" data-card="${esc(c.id)}">${card(c)}<b>${money(c.v)}</b><span>${esc(c.n)}</span></button>`).join('')}</div>`;
+function revealAll(){if(!cur||hold)return;const els=[...deck.children],top=els[deckIdx];if(!top||top.classList.contains('gspin'))return;
+  let tgt=-1;for(let i=deckIdx;i<deckCards.length;i++)if(isBig(deckCards[i])&&els[i].classList.contains('back')){tgt=i;break}
+  if(tgt===deckIdx){reveal(top,deckCards[deckIdx]);return}
+  timers.forEach(clearTimeout);timers=[];const end=tgt<0?deckCards.length:tgt;sfx.slide();$('#v-rip').classList.remove('grail','lit');$('#grailTxt').classList.remove('show');$('#cinfo').style.opacity=0;
+  for(let i=deckIdx;i<end;i++){const el=els[i],d=i%2?1:-1,k=i-deckIdx;el.classList.remove('top','back');el.dataset.seen=1;if(k>7)continue;el.style.transitionDelay=k*45+'ms';el.style.transform=`translate(${d*130}vw,-40px) rotate(${d*28}deg)`;el.style.opacity=0}
+  deckIdx=end;if(tgt<0)later(finish,520);else later(layout,430)}
+$('#revAllBtn').onclick=revealAll;
+function finish(){if(!cur)return;const r=cur;closeRip();showResult(r.replay?r.src:r,r.replay)}
+function showResult(s,again){lastSess=s;const sh=!!s.shared,cards=s.cards,best=cards.slice().sort((a,b)=>b.v-a.v)[0],sum=cards.reduce((a,c)=>a+c.v,0);
+  $('#resId').textContent=sh?(s.n>1?`Highlights from ${s.n} packs`:`Rip ${s.id}`):s.n===1?`Rip ${s.id}`:`${s.n} packs ripped`;$('#resTitle').textContent=sh?'Shared rip':'In your vault';$('#resLinks').hidden=sh;
+  const at=c=>sh?`data-sv="${resCards.indexOf(c)}"`:`data-card="${esc(c.id)}"`;
+  if(cards.length===3){const o=cards.slice().sort((a,b)=>a.v-b.v),lay=[o[0],o[2],o[1]];resCards=cards;
+    $('#resBody').innerHTML=`<div class="res">${lay.map(c=>`<button class="slot ${c===best?'best':''}" ${at(c)}>${card(c,{big:c===best})}<b>${money(c.v)}</b><span>${esc(c.n)}</span></button>`).join('')}</div>`;
+  }else{resCards=cards.slice().sort((a,b)=>b.v-a.v).slice(0,30);$('#resBody').innerHTML=`<div class="grid">${resCards.map(c=>`<button class="slot" ${at(c)}>${card(c)}<b>${money(c.v)}</b><span>${esc(c.n)}</span></button>`).join('')}</div>`}
   if(cards.length>30)$('#resBody').insertAdjacentHTML('beforeend',`<p class="note" style="text-align:center;margin-top:12px">Top 30 of ${cards.length} cards shown. The rest are in your vault.</p>`);
-  $('#resBody').insertAdjacentHTML('beforeend',`<div class="total"><div class="eyebrow">${rips.length===1?'Pack value':'Total value'}</div><div class="big" id="resSum">${money(0)}</div></div>`);
-  $('#nextBtn').textContent=S.credits&&total()?`Rip next · ${S.credits} left`:'Get more packs';
+  $('#resBody').insertAdjacentHTML('beforeend',`<div class="total"><div class="eyebrow">${sh&&s.n>1?'Highlights value':s.n===1?'Pack value':'Total value'}</div><div class="big" id="resSum">${money(0)}</div></div>`);
+  $('#resBody').insertAdjacentHTML(cards.length>3?'afterbegin':'beforeend',`<div class="rsh"><button class="btn ghost" id="replayBtn">Replay</button><button class="btn ghost" id="shareRipBtn">Share</button></div><div class="note" id="shareMsg" aria-live="polite" style="text-align:center;min-height:20px;margin-top:8px;word-break:break-all"></div>`);
+  $('#nextBtn').textContent=sh?'Rip your own packs':S.credits&&total()?`Rip next · ${S.credits} left`:'Get more packs';
   go('result');countUp($('#resSum'),sum,700);
-  const g=cards.slice().sort((a,b)=>b.v-a.v).find(c=>c.tier==='grail');if(g)bigHit(g);
+  if(!again&&!sh){const g=cards.slice().sort((a,b)=>b.v-a.v).find(c=>c.tier==='grail');if(g)bigHit(g)}
 }
 function bigHit(c){$('#bigCard').innerHTML=card(c,{big:true});$('#bigName').textContent=`${c.n} · ${c.s}`;$('#copied').textContent='';$('#v-big').classList.add('on');countUp($('#bigVal'),c.v,1200);window._brag=`I just pulled ${c.n} ($${c.v}) on PokeFL Rips!`}
 $('#bigKeep').onclick=()=>$('#v-big').classList.remove('on');
-$('#shareBtn').onclick=async()=>{try{await navigator.clipboard.writeText(window._brag);$('#copied').textContent='Copied. Paste it in your caption.'}catch(e){$('#copied').textContent=window._brag}};
-$('#skipBtn').onclick=()=>{tearStop();if(!cur){cur=drawPack();render()}finish()};
-$('#ripAllBtn').onclick=()=>{const rs=[];bulk=true;while(S.credits&&rs.length<50)rs.push(drawPack());bulk=false;save();render();closeRip();showResult(rs)};
-$('#ripBtn').onclick=openRip;$('#nextBtn').onclick=ripOrShop;
+$('#shareBtn').onclick=()=>shareRip($('#copied'));
+$('#skipBtn').onclick=()=>{tearStop();ensureCur();finish()};
+$('#ripAllBtn').onclick=()=>{if(cur||tearing||replayS||S.credits<2)return;ripN=Math.min(S.credits,50);$('#ripH').textContent=`Ripping ${ripN} packs`;$('#ripHelp').textContent=`All ${ripN*3} cards land in one stack`;$('#ripAllBtn').hidden=true;ac();startAuto()};
+$('#ripBtn').onclick=()=>openRip();$('#nextBtn').onclick=()=>{if(lastSess&&lastSess.shared){lastSess=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}go('home')}else ripOrShop()};
 $('#buyBtn').onclick=()=>{S.credits+=BUND[bSel].p;save();render();sfx.press();coins(BUND[bSel].p*13,500)};
 
 /* ---------- card sheet ---------- */
@@ -781,8 +806,9 @@ bsize();addEventListener('resize',bsize);requestAnimationFrame(beach);
 let ok=false;try{ok=localStorage.getItem(KEY+'age')==='1'}catch(e){}
 if(!ok)$('#gate').hidden=false;
 $('#gateYes').onclick=()=>{try{localStorage.setItem(KEY+'age','1')}catch(e){}$('#gate').hidden=true};
-window._demo={bigHit,S:()=>S,go,force:t=>{window._force=t}};
+window._demo={bigHit,S:()=>S,go,force:t=>{window._force=t},sess:()=>lastSess,url:()=>shareURL(lastSess)};
 render();
+const openShared=()=>{const s=fromHash();if(s){$('#v-big').classList.remove('on');lastSess=s;openRip({replay:s,quiet:true})}};openShared();addEventListener('hashchange',openShared);
 }
 </script>
 </body>
