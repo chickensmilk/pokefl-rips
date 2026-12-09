@@ -34,7 +34,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}button
 </head>
 <body>
 <style>
-#beach{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+#beach{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block}#lvh{position:fixed;left:0;top:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}html{background:#0f8cff}
 .app{max-width:460px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative;z-index:1;background:var(--scrim)}
 body.ripping .app{visibility:hidden}body.ripping #v-rip,body.ripping #v-big{visibility:visible}
 .app h3,.app .title,.app .eyebrow{text-shadow:0 1px 10px #04102e}
@@ -75,7 +75,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-u
 .cq{container-type:inline-size}
 .card.gone{filter:grayscale(1) brightness(.6)}
 </style>
-<canvas id="beach" aria-hidden="true"></canvas>
+<canvas id="beach" aria-hidden="true"></canvas><i id="lvh"></i>
 <div class="app">
 <div class="demo">Demo · sample cards, no real purchases</div>
 <header class="hdr"><img src="img/logo.png" alt="PokeFL"><span style="flex:1"></span><button class="ib" id="themeBtn" aria-label="Switch day or night"></button><button class="ib snd" id="muteBtn2" aria-label="Sound on" style="margin-right:6px"></button><button class="chip" id="credPill" data-go="pack" aria-label="Your packs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD400" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v13"/></svg><span id="credN"></span></button></header>
@@ -698,7 +698,7 @@ $('#verBtn').onclick=()=>{const id=$('#verIn').value.trim().toUpperCase();const 
 /* ---------- beach at dusk: sky, sun, surf, sand, and the odd visitor ---------- */
 const bz=$('#beach'),b2=bz.getContext('2d');let BW=0,BH=0,sandTex=null,wet=0,crit=null,nextCrit=1e9,gull=null,nextGull=11,lastB=0;
 const STARS=Array.from({length:46},()=>[Math.random(),Math.random()*.3,Math.random()*6]);
-function bsize(){const d=Math.min(devicePixelRatio||1,1.5);BW=innerWidth;BH=innerHeight;bz.width=BW*d;bz.height=BH*d;b2.setTransform(d,0,0,d,0,0);
+function bsize(){const d=Math.min(devicePixelRatio||1,1.5),W=innerWidth,H=Math.max($('#lvh').offsetHeight,innerHeight);if(W===BW&&Math.abs(H-BH)<2)return;BW=W;BH=H;bz.width=BW*d;bz.height=BH*d;b2.setTransform(d,0,0,d,0,0);
   sandTex=document.createElement('canvas');sandTex.width=Math.ceil(BW);sandTex.height=Math.ceil(BH*.3);const g=sandTex.getContext('2d');for(let i=0;i<BW*1.6;i++){g.fillStyle=Math.random()<.5?'#ffffff55':'#b8791f40';g.fillRect(Math.random()*BW,Math.random()*sandTex.height,1.4,1.4)}
   for(let i=0;i<7;i++){const x=Math.random()*BW,y=sandTex.height*(.45+Math.random()*.5);g.fillStyle='#fff6dccc';g.beginPath();g.ellipse(x,y,4,2.6,Math.random()*3,0,7);g.fill()}}
 function crab(x,y,t){b2.save();b2.translate(x,y+Math.sin(t*14)*1);b2.strokeStyle='#b33a22';b2.lineWidth=2.2;b2.lineCap='round';
