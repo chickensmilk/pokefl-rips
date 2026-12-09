@@ -77,7 +77,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-u
 </style>
 <canvas id="beach" aria-hidden="true"></canvas>
 <div class="app">
-<div class="demo">Demo · sample batch, no real purchases</div>
+<div class="demo">Demo · sample cards, no real purchases</div>
 <header class="hdr"><img src="img/logo.png" alt="PokeFL"><span style="flex:1"></span><button class="ib" id="themeBtn" aria-label="Switch day or night"></button><button class="ib snd" id="muteBtn2" aria-label="Sound on" style="margin-right:6px"></button><button class="chip" id="credPill" data-go="pack" aria-label="Your packs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD400" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v13"/></svg><span id="credN"></span></button></header>
 <main>
 
@@ -99,14 +99,14 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-u
 <section class="view on" id="v-home">
   <div class="hero">
     <div class="pk"><img src="img/pack-singles.webp" alt="PokeFL Singles Rip pack" style="display:block;width:100%"></div>
-    <div><div class="pillb">Batch #1<i></i>Live</div><h1><span class="brush">Singles Rip</span></h1><p class="promise" style="margin-top:16px">3 real rare cards in every pack. Rip it here, we ship them to you.</p><div class="price">$12.99<small>per pack</small></div></div>
+    <div><div class="pillb">Now<i></i>Live</div><h1><span class="brush">Singles Rip</span></h1><p class="promise" style="margin-top:16px">3 real rare cards in every pack. Rip it here, we ship them to you.</p><div class="price">$12.99<small>per pack</small></div></div>
     <div style="grid-column:1/-1;display:flex;flex-direction:column;gap:6px"><button class="btn gold" id="homeCta">Rip a pack</button><button class="link" style="align-self:center" data-go="pack">Pack details and odds</button></div>
   </div>
   <div class="row" style="margin-top:22px"><h3 style="font-size:28px;text-transform:uppercase"><span class="brush">Recent pulls</span></h3><span class="tag">Sample feed</span></div>
   <div class="scroller" id="feed" tabindex="0" aria-label="Recent pulls"></div>
-  <div class="row" style="margin-top:18px"><h3 style="font-size:28px;text-transform:uppercase"><span class="brush">Chase cards</span></h3><span class="chip"><b id="homeGrails">5</b> of 5 still in</span></div>
+  <div class="row" style="margin-top:18px"><h3 style="font-size:28px;text-transform:uppercase"><span class="brush">Chase cards</span></h3><span class="chip"><b>5</b> to chase</span></div>
   <div class="scroller" id="homeChase" tabindex="0" aria-label="Chase cards"></div>
-  <div class="sec batch"><div class="row"><span class="eyebrow">Batch #1</span><span class="note" id="homeBatch"></span></div><div class="prog"><i id="homeBar"></i></div><p class="note" style="margin:10px 0 0">The batch is fixed before sales start. Odds update after every rip. <a class="link" style="min-height:0;padding:0;font-size:13px" href="#" data-go="odds">See live odds</a></p></div>
+  <div class="sec batch"><span class="eyebrow">Same odds on every pack</span><p class="note" style="margin:8px 0 0">Every pack has the same chances, every time. Nothing runs out. <a class="link" style="min-height:0;padding:0;font-size:13px" href="#" data-go="odds">See the odds</a></p></div>
 </section>
 
 <style>
@@ -131,9 +131,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 2px;
     <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>Cards go to your vault. Ship them together whenever you like.</span></li>
     <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>One free shipment with every bundle. Big hits always ship free.</span></li>
   </ul></div>
-  <div class="row" style="margin-top:20px"><h3 style="font-size:28px;text-transform:uppercase"><span class="brush">Chase cards</span></h3><span class="chip"><b id="packGrails">5</b> of 5 still in</span></div>
+  <div class="row" style="margin-top:20px"><h3 style="font-size:28px;text-transform:uppercase"><span class="brush">Chase cards</span></h3><span class="chip"><b>5</b> to chase</span></div>
   <div class="scroller" id="chase" tabindex="0" aria-label="Chase cards"></div>
-  <div class="sec"><div class="row"><h3>Odds right now</h3><button class="link" data-go="odds" style="min-height:0">Full odds</button></div><table style="margin-top:6px"><thead><tr><th>Best card in a pack</th><th class="n">Chance</th></tr></thead><tbody id="oddsMini"></tbody></table></div>
+  <div class="sec"><div class="row"><h3>Odds on every pack</h3><button class="link" data-go="odds" style="min-height:0">Full odds</button></div><table style="margin-top:6px"><thead><tr><th>Best card in a pack</th><th class="n">Chance</th></tr></thead><tbody id="oddsMini"></tbody></table></div>
   <div class="dock"><div class="two" id="packDock"><button class="btn ghost" id="buyBtn" style="width:auto;font-size:18px"></button><button class="btn gold" id="ripBtn"></button></div></div>
 </section>
 
@@ -298,14 +298,14 @@ form input{width:100%;font:16px var(--text);padding:12px 14px;border-radius:12px
 </style>
 <section class="view" id="v-odds">
   <h1 class="title">Odds and fairness</h1>
-  <div class="sec"><div class="row"><span class="eyebrow">Batch #1</span><span class="note" id="batchTitle"></span></div><div class="prog"><i id="progBar"></i></div></div>
-  <div class="sec"><h3>Odds right now</h3><table style="margin-top:6px"><thead><tr><th>Best card in a pack</th><th class="n">Chance</th><th class="n">Packs left</th></tr></thead><tbody id="oddsFull"></tbody></table></div>
-  <div class="row" style="margin-top:20px"><h3 style="font-size:24px;text-transform:uppercase">Grails in this batch</h3></div>
-  <div class="scroller" id="grailsLeft" tabindex="0" aria-label="Grails in this batch"></div>
-  <div class="sec"><h3>How every draw works</h3><div class="steps"><div><b>Sealed</b>The batch contents are fixed before sales start.</div><div><b>Shuffled</b>Each pack draws at random from what is left.</div><div><b>Logged</b>Every rip gets an ID you can look up below.</div></div></div>
+
+  <div class="sec"><h3>Odds on every pack</h3><table style="margin-top:6px"><thead><tr><th>Best card in a pack</th><th class="n">Chance</th></tr></thead><tbody id="oddsFull"></tbody></table></div>
+  <div class="row" style="margin-top:20px"><h3 style="font-size:24px;text-transform:uppercase">Chase cards you can pull</h3></div>
+  <div class="scroller" id="grailsLeft" tabindex="0" aria-label="Chase cards you can pull"></div>
+  <div class="sec"><h3>How every draw works</h3><div class="steps"><div><b>Fixed odds</b>Every pack has the same published chances. They never change from pack to pack.</div><div><b>Random</b>Each pack is drawn fresh. A chase pull picks one of the 5 chase cards at random.</div><div><b>Logged</b>Every rip gets an ID you can look up below.</div></div></div>
   <div class="sec"><h3>Verify a rip</h3><div class="ver"><input id="verIn" placeholder="Rip ID, e.g. R-1001" aria-label="Rip ID"><button class="btn blue" id="verBtn" style="width:auto;font-size:18px">Look up</button></div><div id="verOut" style="margin-top:10px"></div></div>
-  <p style="text-align:center;margin-top:14px"><button class="link" id="resetBtn">Reset demo (clear vault, refill 1,000 packs)</button></p>
-  <p class="note" style="text-align:center;margin-top:4px">18+ only. Every pack contains real cards. Demo batch with sample values.</p>
+  <p style="text-align:center;margin-top:14px"><button class="link" id="resetBtn" style="color:#fff;text-decoration:underline">Reset demo (clear vault, back to 5 packs)</button></p>
+  <p class="note" style="text-align:center;margin-top:4px">18+ only. Every pack contains real cards. Demo with sample values.</p>
 </section>
 
 </main>
@@ -352,14 +352,14 @@ if(S.v<5){S.left=Object.fromEntries(TIERS.map(t=>[t.k,t.k==='grail'?S.grails.len
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rnd=(a,b)=>Math.ceil(a+Math.random()*(b-a));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const total=()=>Object.values(S.left).reduce((a,b)=>a+b,0);
+const total=()=>1;const TSUM=TIERS.reduce((a,t)=>a+t.n,0);
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
 const card=(c,o={})=>c.img
   ?`<div class="card t-${c.tier} ${o.cls||''}"><img src="${o.big?c.img:c.img.replace('.webp','-s.webp')}" alt="${esc(c.n)}" loading="lazy" draggable="false"></div>`
   :`<div class="card plate cq t-${c.tier} ${o.cls||''}"><div class="pl"><i></i><b>${esc(c.n)}</b><small>${esc(c.s||'')}</small></div></div>`;
-const chaseRow=()=>GRAILS.map(g=>{const inn=S.grails.includes(g.n);return`<button class="chs" data-grail="${g.k}" aria-label="View ${esc(g.n)}">${card({...g,tier:'grail'},{cls:inn?'':'gone'})}<b>${inn?'$'+g.v:'Pulled'}</b><span>${esc(g.n)}</span></button>`}).join('');
+const chaseRow=()=>GRAILS.map(g=>{const inn=S.grails.includes(g.n);return`<button class="chs" data-grail="${g.k}" aria-label="View ${esc(g.n)}">${card({...g,tier:'grail'})}<b>${'$'+g.v}</b><span>${esc(g.n)}</span></button>`}).join('');
 function coins(v,ms){if(!ac())return;loadSmp();if(!SMP.short)return;const d=ms/1000,n=v<5?1:v<20?3:v<100?5:7;for(let k=0;k<n;k++)play('short',k/n*d+Math.random()*.03,.2+.1*k/n,1.25+Math.random()*.35);if(v>=20)play('long',d*.85,.3,1.15)}
 function countUp(el,v,ms=650){if(v>0)coins(v,ms);if(calm){el.textContent=money(v);return}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=money(v*e);if(p<1)requestAnimationFrame(f);else el.textContent=money(v)};requestAnimationFrame(f)}
 
@@ -372,13 +372,13 @@ function render(){
   const samp=[1,5,3,0,7,2].map(i=>({...SG[i],tier:'low',who:'Sample'}));
   $('#feed').innerHTML=mine.concat(samp).map(c=>`<div class="pull">${card(c)}<b>${money(c.v)}</b><span>${esc(c.n)}</span><span>${c.who}</span></div>`).join('');
   $('#homeChase').innerHTML=$('#chase').innerHTML=$('#grailsLeft').innerHTML=chaseRow();
-  $('#homeGrails').textContent=$('#packGrails').textContent=gl;
-  $('#homeBatch').textContent=$('#batchTitle').textContent=`${tl.toLocaleString()} of 1,000 packs left`;
-  $('#homeBar').style.width=$('#progBar').style.width=(tl/10)+'%';
+
+
+
   $('#bund').innerHTML=BUND.map((b,i)=>{const sv=Math.round(b.p*12.99-b.price);return`<button data-b="${i}" class="${i===bSel?'on':''}" aria-pressed="${i===bSel}">${b.bv?'<span class="bv">MOST POPULAR</span>':''}<b>${plural(b.p,'pack')}</b><em>${price(b.price)}</em><small>${price(b.price/b.p)} each</small><small class="sv">${b.p>1?`Save $${sv}`:'&nbsp;'}</small></button>`}).join('');
-  const rows=TIERS.map(t=>`<tr><td><span class="dot t-${t.k}"></span>${t.l}</td><td class="n">${tl?(S.left[t.k]/tl*100).toFixed(1):'0.0'}%</td>`);
+  const rows=TIERS.map(t=>`<tr><td><span class="dot t-${t.k}"></span>${t.l}</td><td class="n">${(t.n/TSUM*100).toFixed(1)}%</td>`);
   $('#oddsMini').innerHTML=rows.map(r=>r+'</tr>').join('');
-  $('#oddsFull').innerHTML=TIERS.map((t,i)=>rows[i]+`<td class="n">${S.left[t.k]}</td></tr>`).join('');
+  $('#oddsFull').innerHTML=rows.map(r=>r+'</tr>').join('');
   const b=BUND[bSel],can=S.credits&&tl;
   $('#buyBtn').textContent=`+ ${plural(b.p,'pack')} · demo`;
   $('#buyBtn').className='btn '+(can?'ghost':'gold');$('#buyBtn').style.width=can?'auto':'100%';$('#buyBtn').style.fontSize=can?'18px':'';
@@ -407,7 +407,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#resetBtn')){S=fresh();save();vaultN=30;go('home');return}
   const b=e.target.closest('[data-b]');if(b){bSel=+b.dataset.b;render()}
   const c=e.target.closest('[data-card]');if(c)openSheet(c.dataset.card);
-  const gr=e.target.closest('[data-grail]');if(gr){const g=GRAILS.find(x=>x.k===gr.dataset.grail);openViewer({...g,tier:'grail'},S.grails.includes(g.n)?'Chase card · still in this batch':'Chase card · already pulled from this batch')}
+  const gr=e.target.closest('[data-grail]');if(gr){const g=GRAILS.find(x=>x.k===gr.dataset.grail);openViewer({...g,tier:'grail'},'Chase card · can be pulled from any pack')}
 });
 const ripOrShop=()=>{if(S.credits&&total())openRip();else go('pack')};
 $('#homeCta').onclick=ripOrShop;$('#vaultRip').onclick=ripOrShop;
@@ -416,16 +416,18 @@ $('#homeCta').onclick=ripOrShop;$('#vaultRip').onclick=ripOrShop;
 function pickFresh(skip){const recent=S.pulls.slice(-45).map(p=>p.n),last=recent.slice(-24);
   const pool=SG.filter(x=>!skip.includes(x.n)),w=pool.map(x=>last.includes(x.n)?.08:recent.includes(x.n)?.35:1);let r=Math.random()*w.reduce((a,b)=>a+b,0);
   for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0)return pool[i]}return pool[pool.length-1]}
+let bulk=false;
 function drawPack(){
-  const pool=[];for(const t of TIERS)for(let i=0;i<S.left[t.k];i++)pool.push(t.k);
-  const k=window._force&&S.left[window._force]?window._force:pick(pool);window._force=null;S.left[k]--;
+  /* fixed odds: every pack rolls against the same published chances */
+  let k=TIERS[0].k,r=Math.random()*TSUM;for(const t of TIERS){r-=t.n;if(r<0){k=t.k;break}}
+  if(window._force){k=window._force;window._force=null}
   let top;
-  if(k==='grail'){const n=pick(S.grails);S.grails=S.grails.filter(x=>x!==n);const g=GRAILS.find(x=>x.n===n);top={n:g.n,s:g.s,v:g.v,img:g.img,tier:'grail'}}
+  if(k==='grail'){const g=pick(GRAILS);top={n:g.n,s:g.s,v:g.v,img:g.img,tier:'grail'}}
   else if(k==='low'){const r=pickFresh([]);top={n:r.n,s:r.s,v:r.v,img:r.img,tier:'low'}}
   else{const t=TIERS.find(x=>x.k===k);top={n:pick(RAR[k]),s:pick(SETS),v:rnd(t.min,t.max),tier:k}}
   const rest=[];for(let i=0;i<2;i++){const r=pickFresh([top.n,...rest.map(x=>x.n)]);rest.push({n:r.n,s:r.s,v:r.v,img:r.img,tier:'base'})}
   const id='R-'+S.next++;const cards=[rest[0],top,rest[1]].map((c,i)=>({...c,id:id+'-'+(i+1),rip:id}));
-  S.credits--;S.pulls.push(...cards);S.rips.push({id,t:new Date().toLocaleString(),cards});save();return{id,cards};
+  S.credits--;S.pulls.push(...cards);S.rips.push({id,t:new Date().toLocaleString(),cards});if(!bulk)save();return{id,cards};
 }
 
 /* ---------- sound: soft, short, one family ---------- */
@@ -533,7 +535,7 @@ function resetStage(){
   deck.innerHTML='';deck.classList.remove('on');endTilt();setAura('base');
   $('#swipeBox').hidden=false;$('#deckInfo').hidden=true;$('#guide').hidden=false;
   $('#ripLeft').innerHTML=`<b>${S.credits}</b> ${S.credits===1?'pack':'packs'} left`;
-  $('#ripAllBtn').textContent=`Open all ${S.credits} at once`;$('#ripAllBtn').hidden=S.credits<2;
+  $('#ripAllBtn').textContent=S.credits>50?'Open 50 at once':`Open all ${S.credits} at once`;$('#ripAllBtn').hidden=S.credits<2;
   sizeFx();
 }
 let tearing=null,lastCrack=0,tp=0,lastX=0;
@@ -651,7 +653,7 @@ function bigHit(c){$('#bigCard').innerHTML=card(c,{big:true});$('#bigName').text
 $('#bigKeep').onclick=()=>$('#v-big').classList.remove('on');
 $('#shareBtn').onclick=async()=>{try{await navigator.clipboard.writeText(window._brag);$('#copied').textContent='Copied. Paste it in your caption.'}catch(e){$('#copied').textContent=window._brag}};
 $('#skipBtn').onclick=()=>{tearStop();if(!cur){cur=drawPack();render()}finish()};
-$('#ripAllBtn').onclick=()=>{const rs=[];while(S.credits&&total())rs.push(drawPack());render();closeRip();showResult(rs)};
+$('#ripAllBtn').onclick=()=>{const rs=[];bulk=true;while(S.credits&&rs.length<50)rs.push(drawPack());bulk=false;save();render();closeRip();showResult(rs)};
 $('#ripBtn').onclick=openRip;$('#nextBtn').onclick=ripOrShop;
 $('#buyBtn').onclick=()=>{S.credits+=BUND[bSel].p;save();render();sfx.press();coins(BUND[bSel].p*13,500)};
 
@@ -689,7 +691,7 @@ function shipView(){
     $('#shipBody').innerHTML=`<div class="empty" style="color:var(--ink)"><h2 style="font-size:40px;text-transform:uppercase">On the way</h2><p style="color:var(--mut)">${plural(un.length,'card')} will ship in 1 to 2 business days. In the real app, tracking arrives by email.</p><button class="btn gold" data-go="pack" style="margin-top:10px">Keep ripping</button><button class="link" data-go="home">Home</button></div>`};
 }
 $('#verBtn').onclick=()=>{const id=$('#verIn').value.trim().toUpperCase();const r=S.rips.find(x=>x.id===id);
-  $('#verOut').innerHTML=r?`<div class="note">Ripped ${esc(r.t)} from Batch #1</div><table><tbody>${r.cards.map(c=>`<tr><td>${esc(c.n)}<div class="note">${esc(c.s)}</div></td><td class="n">${money(c.v)}</td></tr>`).join('')}</tbody></table>`:`<div class="note">No rip found with that ID. Your IDs are shown on each result, like R-1001.</div>`};
+  $('#verOut').innerHTML=r?`<div class="note">Ripped ${esc(r.t)} </div><table><tbody>${r.cards.map(c=>`<tr><td>${esc(c.n)}<div class="note">${esc(c.s)}</div></td><td class="n">${money(c.v)}</td></tr>`).join('')}</tbody></table>`:`<div class="note">No rip found with that ID. Your IDs are shown on each result, like R-1001.</div>`};
 
 /* ---------- beach at dusk: sky, sun, surf, sand, and the odd visitor ---------- */
 const bz=$('#beach'),b2=bz.getContext('2d');let BW=0,BH=0,sandTex=null,wet=0,crit=null,nextCrit=1e9,gull=null,nextGull=11,lastB=0;
