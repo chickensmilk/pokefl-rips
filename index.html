@@ -82,7 +82,7 @@ img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none;-webkit-u
 <canvas id="beachgl" aria-hidden="true"></canvas><canvas id="beach" aria-hidden="true"></canvas><i id="lvh"></i>
 <div class="app">
 <div class="demo" style="padding:env(safe-area-inset-top) 0 0;border:0"></div>
-<header class="hdr"><img src="img/logo.png" alt="PokeFL"><span style="flex:1"></span><button class="ib" id="themeBtn" aria-label="Switch day or night"></button><button class="ib snd" id="muteBtn2" aria-label="Sound on" style="margin-right:6px"></button><button class="chip" id="credPill" data-go="pack" aria-label="Your packs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD400" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v13"/></svg><span id="credN"></span></button></header>
+<header class="hdr"><img src="img/logo.png" alt="PokeFL"><span style="flex:1"></span><button class="ib" id="themeBtn" aria-label="Switch day or night"></button><button class="ib snd" id="muteBtn2" aria-label="Sound on" style="margin-right:6px"></button><button class="ib" id="acctBtn" aria-label="Account" style="margin-right:2px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.600 8 7"/></svg></button><button class="chip" id="credPill" data-go="pack" aria-label="Your packs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFD400" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="11" height="15" rx="2"/><path d="M9 3h10a2 2 0 0 1 2 2v13"/></svg><span id="credN"></span></button></header>
 <main>
 
 <style>
@@ -327,8 +327,11 @@ form input{width:100%;font:16px var(--text);padding:12px 14px;border-radius:12px
 .gate .box{background:linear-gradient(180deg,#102558,#07153a);border:1px solid var(--line);border-radius:26px;padding:28px 24px 18px;max-width:360px;text-align:center}
 .gate img{height:72px}
 </style>
+<div class="gate" id="acct" hidden role="dialog" aria-modal="true" aria-label="Account"><div class="box" style="width:100%"><h2 style="font-size:34px;text-transform:uppercase" id="acctH">Sign in</h2><div id="acctBody"></div><button class="link" id="acctClose" style="margin-top:6px">Close</button></div></div>
+<div id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#07153af2;color:#fff;border:1px solid #ffffff33;border-radius:14px;padding:12px 16px;font-weight:600;max-width:min(92vw,420px);text-align:center;box-shadow:0 12px 30px -10px #000c" hidden></div>
 <div class="gate" id="gate" hidden><div class="box"><img src="img/logo.png" alt="PokeFL"><h2 style="font-size:34px;margin-top:12px;text-transform:uppercase">Are you 18 or older?</h2><p class="note" style="font-size:14px">PokeFL Rips is for adults only. Every pack contains real, physical cards.</p><button class="btn gold" id="gateYes" style="margin-top:14px">Yes, I'm 18+</button><a class="link" href="https://pokefl.com" style="color:var(--mut);margin-top:6px">No, take me back</a></div></div>
 
+<script src="js/supabase.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -349,6 +352,7 @@ const SG=[['gholdengo','Gholdengo AR','MEGA Expansion 30th Celebration',1.76],['
 /* added Dec 9: market price not yet checked, provisional $2 */
 ["dustox","Dustox AR","MEGA Dream ex",2],["silvally","Silvally AR","Abyss Eye",2],["dhelmise","Dhelmise AR","Abyss Eye",2],["steelix","Steelix AR","Mega Brave",2],["cutiefly","Cutiefly AR","Cyber Judge",2],["medicham","Medicham AR","MEGA Dream ex",2],["kommoo","Kommo-o AR","MEGA Expansion 30th Celebration",2],["toucannon","Toucannon AR","Abyss Eye",2],["zarude","Zarude AR","Abyss Eye",2],["toxtricity","Toxtricity AR","MEGA Expansion 30th Celebration",2],["heliolisk","Heliolisk AR","MEGA Dream ex",2],["obstagoon","Galarian Obstagoon AR","MEGA Dream ex",2],["fomantis","Fomantis AR","Abyss Eye",2],["orthworm","Orthworm AR","Snow Hazard",2],["budew","Budew AR","MEGA Dream ex",2],["magcargo","Ethan's Magcargo AR","MEGA Dream ex",2],["exeggutor","Alolan Exeggutor AR","MEGA Expansion 30th Celebration",2],["bronzor","Bronzor AR","Wild Force",2],["drakloak","Drakloak AR","MEGA Dream ex",2],["trevenant","Hop's Trevenant AR","MEGA Dream ex",2],["rotom2","Rotom AR","Heat Wave Arena",2],["meltan","Meltan AR","Cyber Judge",2],["scraggy","Scraggy AR","MEGA Expansion 30th Celebration",2],["snover","Snover AR","Mega Symphonia",2]].map(([k,n,s,m])=>({k,n,s:s+' · JP',m,v:up(m),img:'img/single-'+k+'.webp'}));
 const fresh=()=>({v:6,credits:5,left:Object.fromEntries(TIERS.map(t=>[t.k,t.n])),grails:GRAILS.map(g=>g.n),pulls:[],rips:[],shipments:[],next:1001,freeShip:1});
+let USER=null,sb=null;
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.left)S=fresh();
 if(S.v!==2){const old=c=>c.slab||/img\/(slab|card)-/.test(c.img||'');S.pulls=(S.pulls||[]).filter(c=>!old(c));S.rips=(S.rips||[]).filter(r=>!r.cards.some(old));S.v=2}
@@ -357,7 +361,7 @@ if(S.v<4){const fix=c=>{const g=GRAILS.find(x=>x.n===(OLDG[c.n]||c.n));if(g&&c.t
 {const fx=c=>{if(c.tier==='hit'&&!c.img){const h=HITS.find(x=>x.s===c.s&&(x.n===c.n||x.n.startsWith(c.n+' ')||(c.n==='Gengar (Prime)'&&x.k==='gengar-prime')));if(h){c.n=h.n;c.img=h.img}}};S.pulls.forEach(fx);S.rips.forEach(r=>r.cards.forEach(fx))}
 if(S.v<6)S=fresh();
 if(S.v<5){S.left=Object.fromEntries(TIERS.map(t=>[t.k,t.k==='grail'?S.grails.length:t.n]));S.v=5}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(USER)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rnd=(a,b)=>Math.ceil(a+Math.random()*(b-a));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const total=()=>1;const TSUM=TIERS.reduce((a,t)=>a+t.n,0);
@@ -413,7 +417,7 @@ document.addEventListener('click',e=>{
   const bt=e.target.closest('button,a.link');if(bt&&!bt.matches('#muteBtn,#muteBtn2,#vFlip,#buyBtn,#sheetClose,#skipBtn,#ripAllBtn')&&!bt.closest('#shipForm'))bt.matches('[data-card],[data-grail]')?0:bt.classList.contains('gold')?sfx.press():sfx.tap();
   const g=e.target.closest('[data-go]');if(g&&!g.disabled){e.preventDefault();closeRip();go(g.dataset.go)}
   if(e.target.closest('#moreBtn')){vaultN+=30;render();return}
-  if(e.target.closest('#resetBtn')){S=fresh();save();vaultN=30;go('home');return}
+  if(e.target.closest('#resetBtn')){if(USER)return;S=fresh();save();vaultN=30;go('home');return}
   const b=e.target.closest('[data-b]');if(b){bSel=+b.dataset.b;render()}
   const c=e.target.closest('[data-card]');if(c)openSheet(c.dataset.card);
   const sv=e.target.closest('[data-sv]');if(sv&&resCards[+sv.dataset.sv])openViewer(resCards[+sv.dataset.sv],'Shared rip');
@@ -535,13 +539,20 @@ const isBig=c=>c.tier==='hit'||c.tier==='grail';
 function reel(s){if(s.cards.length<=3||s.shared)return s.cards.slice();const hits=s.cards.filter(isBig).sort((a,b)=>a.v-b.v).slice(-10),rest=s.cards.filter(c=>!isBig(c)).sort((a,b)=>b.v-a.v).slice(0,hits.length?2:3);return[...rest,...hits]}
 const CODE=c=>{if(c.tier==='grail'){const g=GRAILS.find(x=>x.n===c.n);if(g)return'g.'+g.k}if(c.tier==='hit'){const h=HITS.find(x=>x.n===c.n);if(h)return'h.'+h.k}const b=SG.find(x=>x.n===c.n);return b?'s.'+b.k:null};
 const DECODE=q=>{const t=q[0],x=(t==='g'?GRAILS:t==='h'?HITS:SG).find(y=>y.k===q.slice(2));return x?{n:x.n,s:x.s,v:x.v,img:x.img,tier:t==='g'?'grail':t==='h'?'hit':'base'}:null};
-const shareURL=s=>location.href.split('#')[0]+'#rip='+[String(s.id).replace(/[^\w-]/g,''),s.n,reel(s).map(CODE).filter(Boolean).join('_')].join('~');
+const shareURL=s=>{const b=s.cards.slice().sort((a,b)=>b.v-a.v)[0];return b&&b.share?location.href.split('#')[0]+'#rip=s~'+b.share:shareURL0(s)};
+const shareURL0=s=>location.href.split('#')[0]+'#rip='+[String(s.id).replace(/[^\w-]/g,''),s.n,reel(s).map(CODE).filter(Boolean).join('_')].join('~');
 function fromHash(){const m=/^#rip=([\w-]+)~(\d+)~([\w.\-]+)$/.exec(location.hash);if(!m)return null;const cards=m[3].split('_').map(DECODE).filter(Boolean).slice(0,13);if(!cards.length)return null;cards.forEach((c,i)=>c.id='S'+i);return{id:m[1],n:Math.max(1,Math.min(50,+m[2])),cards,rips:[],shared:true}}
 async function shareRip(el){const s=lastSess;if(!s)return;const url=shareURL(s),best=s.cards.slice().sort((a,b)=>b.v-a.v)[0],text=`Watch this PokeFL rip: ${best.n} (${money(best.v)})`;
   try{if(navigator.share){await navigator.share({title:'PokeFL Rips',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(text+' '+url);el.textContent='Link copied. Paste it anywhere.'}catch(e){el.textContent=url}}
-function ensureCur(){if(cur)return;if(replayS)cur={id:replayS.id,rips:replayS.rips,cards:reel(replayS).map(c=>({...c})),n:replayS.n,replay:true,src:replayS};
+async function ensureCur(){if(cur)return;if(replayS)cur={id:replayS.id,rips:replayS.rips,cards:reel(replayS).map(c=>({...c})),n:replayS.n,replay:true,src:replayS};
+  else if(USER){/* signed in: the server takes the packs and picks the cards */
+    const n=Math.max(1,Math.min(ripN,S.credits,50)),{data,error}=await sb.rpc('rip',{n});if(error||!data||!data.rips)throw error||new Error('no reply');if(cur)return;
+    S.credits=data.credits;const rs=data.rips.map(r=>{const o={id:'#'+r.rip_id,share:r.share_id,t:new Date().toLocaleString(),cards:r.cards.map(c=>({id:'P'+c.pull_id,rip:'#'+r.rip_id,share:r.share_id,n:c.name,s:c.set,v:c.value,img:c.img,tier:c.tier,shipped:false}))};S.pulls.push(...o.cards);S.rips.push(o);return o});
+    cur={id:rs[0].id,rips:rs,cards:rs.flatMap(r=>r.cards),n:rs.length};lastSess=cur;$('#ripLeft').innerHTML=rs.length>1?`<b>${rs.length}</b> packs · ${rs.length*3} cards`:`<b>${S.credits}</b> ${S.credits===1?'pack':'packs'} left`}
   else{const rs=[],n=Math.max(1,Math.min(ripN,S.credits,50));bulk=true;for(let i=0;i<n;i++)rs.push(drawPack());bulk=false;save();cur={id:rs[0].id,rips:rs,cards:rs.flatMap(r=>r.cards),n:rs.length};lastSess=cur;$('#ripLeft').innerHTML=rs.length>1?`<b>${rs.length}</b> packs · ${rs.length*3} cards`:`<b>${S.credits}</b> ${S.credits===1?'pack':'packs'} left`}render()}
+let pend=false;function toast(m,ms=3800){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
+function ripError(e){pend=false;closeRip();const m=String(e&&e.message||'');toast(/not enough/.test(m)?'You are out of packs.':/sign in/.test(m)?'Please sign in again.':'That pack could not be opened. Your packs are safe. Try again.');if(USER)refreshCredits()}
 const later=(f,ms)=>timers.push(setTimeout(f,calm?Math.min(ms,60):ms));
 const pw=$('#packwrap'),lid=$('#lid'),pbody=$('#pbody'),seam=$('#seam'),deck=$('#deck'),aura=$('#aura');
 let pts=[],curY=9.3;
@@ -590,7 +601,8 @@ const endTear=()=>{if(!tearing)return;const t=tearing;tearing=null;tearIdle();
   else{$('#ripHelp').textContent=tp>0?'Keep going. Pick up where you left off':'Slice across the top of the pack. Go as slow as you like'}};
 pw.addEventListener('pointerup',endTear);pw.addEventListener('pointercancel',endTear);
 function complete(){
-  if(cur)return;ensureCur();
+  if(cur||pend)return;pend=true;tearStop();ensureCur().then(()=>{pend=false;complete2()}).catch(ripError)}
+function complete2(){
   $('#guide').hidden=true;$('#swipeBox').hidden=true;
   tearStop();if(!pts.length){curY=6+Math.random()*8}peel(1);sfx.rip();buzz(25);
   lid.classList.add('fly');lid.style.transform='translate(55%,-170%) rotate(40deg)';
@@ -690,10 +702,12 @@ function showResult(s,again){lastSess=s;const sh=!!s.shared,cards=s.cards,best=c
 function bigHit(c){$('#bigCard').innerHTML=card(c,{big:true});$('#bigName').textContent=`${c.n} · ${c.s}`;$('#copied').textContent='';$('#v-big').classList.add('on');countUp($('#bigVal'),c.v,1200);window._brag=`I just pulled ${c.n} ($${c.v}) on PokeFL Rips!`}
 $('#bigKeep').onclick=()=>$('#v-big').classList.remove('on');
 $('#shareBtn').onclick=()=>shareRip($('#copied'));
-$('#skipBtn').onclick=()=>{tearStop();ensureCur();finish()};
+$('#skipBtn').onclick=()=>{tearStop();if(cur){finish();return}if(pend)return;pend=true;ensureCur().then(()=>{pend=false;finish()}).catch(ripError)};
 $('#ripAllBtn').onclick=()=>{if(cur||tearing||replayS||S.credits<2)return;ripN=Math.min(S.credits,50);$('#ripH').textContent=`Ripping ${ripN} packs`;$('#ripHelp').textContent=`All ${ripN*3} cards land in one stack`;$('#ripAllBtn').hidden=true;ac();startAuto()};
 $('#ripBtn').onclick=()=>openRip();$('#nextBtn').onclick=()=>{if(lastSess&&lastSess.shared){lastSess=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}go('home')}else ripOrShop()};
-$('#buyBtn').onclick=()=>{S.credits+=BUND[bSel].p;save();render();sfx.press();coins(BUND[bSel].p*13,500)};
+$('#buyBtn').onclick=()=>{sfx.press();if(USER){/* real purchase: Shopify checkout, tagged with this account so the packs land here */
+    const v=VARIANT[BUND[bSel].p];if(v){window.open(`${SHOP}/cart/${v}:1?attributes[rips_uid]=${encodeURIComponent(USER.id)}`,'_blank','noopener');toast('Checkout opened in a new tab. Your packs appear here after you pay.',6000)}return}
+  S.credits+=BUND[bSel].p;save();render();coins(BUND[bSel].p*13,500)};
 
 /* ---------- card sheet ---------- */
 const vfl=$('#vfl'),v3d=$('#v3d');let vw={flip:0,rx:0,ry:0},vh=null;
@@ -723,7 +737,7 @@ function shipView(){
   <label for="fA">Street address</label><input id="fA" autocomplete="street-address" required>
   <div class="r3"><div><label for="fC">City</label><input id="fC" autocomplete="address-level2" required></div><div><label for="fS">State</label><input id="fS" autocomplete="address-level1" maxlength="2" required></div><div><label for="fZ">ZIP</label><input id="fZ" autocomplete="postal-code" inputmode="numeric" required></div></div>
   <div class="err" id="fErr" aria-live="polite"></div><button class="btn gold">Ship ${plural(un.length,'card')}</button><p class="note" style="text-align:center;margin:10px 0 0">Shipping is not switched on yet. No address is stored or sent.</p></form>`;
-  $('#shipForm').onsubmit=e=>{e.preventDefault();const f=['fN','fA','fC','fS','fZ'].map(i=>$('#'+i).value.trim());
+  $('#shipForm').onsubmit=e=>{e.preventDefault();if(USER){$('#fErr').textContent='Shipping is not switched on yet.';return}const f=['fN','fA','fC','fS','fZ'].map(i=>$('#'+i).value.trim());
     if(f.some(x=>!x)){$('#fErr').textContent='Fill in every field.';sfx.bad();return}if(!/^\d{5}$/.test(f[4])){$('#fErr').textContent='ZIP should be 5 digits.';sfx.bad();return}sfx.good();
     un.forEach(p=>p.shipped=true);S.shipments.push({n:un.length,free});if(S.freeShip)S.freeShip=0;save();render();
     $('#shipBody').innerHTML=`<div class="empty" style="color:var(--ink)"><h2 style="font-size:40px;text-transform:uppercase">On the way</h2><p style="color:var(--mut)">${plural(un.length,'card')} will ship in 1 to 2 business days. In the real app, tracking arrives by email.</p><button class="btn gold" data-go="pack" style="margin-top:10px">Keep ripping</button><button class="link" data-go="home">Home</button></div>`};
@@ -835,7 +849,32 @@ if(!ok)$('#gate').hidden=false;
 $('#gateYes').onclick=()=>{try{localStorage.setItem(KEY+'age','1')}catch(e){}$('#gate').hidden=true};
 window._demo={bigHit,S:()=>S,go,force:t=>{window._force=t},sess:()=>lastSess,url:()=>shareURL(lastSess)};
 render();
-const openShared=()=>{const s=fromHash();if(s){$('#v-big').classList.remove('on');lastSess=s;openRip({replay:s,quiet:true})}};openShared();addEventListener('hashchange',openShared);
+const showShared=s=>{$('#v-big').classList.remove('on');lastSess=s;openRip({replay:s,quiet:true})};
+const openShared=()=>{const m=/^#rip=s~([0-9a-f-]{36})$/i.exec(location.hash);
+  if(m&&sb){sb.rpc('shared_rip',{share:m[1]}).then(({data})=>{if(data&&data.cards&&data.cards.length)showShared({id:'shared',n:1,rips:[],shared:true,cards:data.cards.map((c,i)=>({id:'S'+i,n:c.name,s:c.set,v:c.value,img:c.img,tier:c.tier}))});else toast('That shared rip could not be found.')});return}
+  const s=fromHash();if(s)showShared(s)};
+/* ---------- accounts. Signed in: packs, rips and the vault live on the server. Signed out: the local tryout on this device. ---------- */
+const SB_URL='https://bfnovfdtwpkaujryjhsr.supabase.co',SB_KEY='sb_publishable_FndIsSjdifRszKiygrgDCA_iVwbUF6G',SHOP='https://pokefl.com',VARIANT={1:'68867566207255',5:'68867566240023',10:'68867566272791'};
+let LOCAL=null,acctMsg='';
+async function refreshCredits(){if(!USER)return;const{data}=await sb.from('profiles').select('credits').maybeSingle();if(data&&USER&&!cur&&data.credits!==S.credits){const more=data.credits>S.credits;S.credits=data.credits;render();if(more){toast('Packs added. Ready to rip.');sfx.good()}}}
+async function loadServer(){const[p,pl]=await Promise.all([sb.from('profiles').select('credits').maybeSingle(),sb.from('pulls').select('id,rip_id,tier,value,shipped_at,cards(name,set_name,img),rips(share_id)').order('id',{ascending:true}).limit(1000)]);
+  if(p.error||pl.error)throw p.error||pl.error;const st=fresh();st.credits=p.data?p.data.credits:0;st.freeShip=0;
+  st.pulls=(pl.data||[]).map(r=>({id:'P'+r.id,rip:'#'+r.rip_id,share:r.rips&&r.rips.share_id,n:r.cards.name,s:r.cards.set_name,v:r.value,img:r.cards.img,tier:r.tier,shipped:!!r.shipped_at}));
+  const by={};st.pulls.forEach(c=>{(by[c.rip]=by[c.rip]||{id:c.rip,share:c.share,t:'',cards:[]}).cards.push(c)});st.rips=Object.values(by);S=st;vaultN=30;render()}
+async function onUser(u){if(u&&USER&&u.id===USER.id)return;if(u){if(!USER)LOCAL=S;USER=u;try{await sb.rpc('claim_orders')}catch(e){}try{await loadServer()}catch(e){toast('Could not load your account. Check your connection and reopen the app.')}}
+  else{USER=null;if(LOCAL){S=LOCAL;LOCAL=null}render()}acctUI()}
+function acctUI(){$('#acctBtn').style.color=USER?'var(--y)':'';$('#acctBtn').setAttribute('aria-label',USER?'Account, signed in':'Sign in');$('#acctH').textContent=USER?'Your account':'Sign in';
+  $('#acctBody').innerHTML=!sb?`<p class="note" style="font-size:14px">Sign-in is unavailable right now. Reload and try again.</p>`:USER?`<p style="font-weight:700;word-break:break-all;margin:10px 0 4px">${esc(USER.email||'')}</p><p class="note" style="font-size:14px">${plural(S.credits,'pack')} · ${plural(S.pulls.filter(p=>!p.shipped).length,'card')} in your vault</p><button class="btn ghost" id="signOutBtn" style="font-size:18px;margin-top:12px;width:100%">Sign out</button>`
+  :`<p class="note" style="font-size:14px;margin:8px 0 12px">Enter your email and we will send you a sign-in link. No password needed. Use the same email you buy packs with.</p><form id="acctForm" novalidate><label for="acctEmail" style="display:block;text-align:left;font-weight:600;font-size:13px;margin-bottom:4px">Email</label><input id="acctEmail" type="email" autocomplete="email" inputmode="email" required style="width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:#ffffff14;color:#fff;font:inherit;font-size:16px"><div class="err" id="acctErr" aria-live="polite" style="min-height:20px;margin-top:6px">${esc(acctMsg)}</div><button class="btn gold" style="width:100%;margin-top:6px">Email me a sign-in link</button></form>`;
+  const f=$('#acctForm');if(f)f.onsubmit=async e=>{e.preventDefault();const em=$('#acctEmail').value.trim(),er=$('#acctErr'),bt=f.querySelector('button');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.textContent='Enter a valid email address.';return}bt.disabled=true;er.textContent='Sending…';
+    const{error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});bt.disabled=false;
+    if(error){er.textContent=/rate|limit|seconds/i.test(error.message||'')?'Too many emails just now. Wait a minute and try again.':'Could not send the email. Try again.';return}
+    $('#acctBody').innerHTML=`<p style="font-weight:700;margin:12px 0 4px">Check your email</p><p class="note" style="font-size:14px">We sent a sign-in link to ${esc(em)}. Open it on this device and you will come straight back here, signed in.</p>`};
+  const so=$('#signOutBtn');if(so)so.onclick=async()=>{await sb.auth.signOut();$('#acct').hidden=true;toast('Signed out.')}}
+$('#acctBtn').onclick=()=>{acctMsg='';acctUI();$('#acct').hidden=false;const i=$('#acctEmail');if(i)setTimeout(()=>i.focus(),50)};$('#acctClose').onclick=()=>$('#acct').hidden=true;
+try{if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>onUser(sess?sess.user:null),0))}}catch(e){sb=null}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCredits()});addEventListener('focus',refreshCredits);
+acctUI();openShared();addEventListener('hashchange',openShared);
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 }
 </script>
