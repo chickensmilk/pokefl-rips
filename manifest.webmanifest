@@ -1,0 +1,22 @@
+{
+ "name": "PokeFL Rips",
+ "short_name": "PokeFL Rips",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0a5fd0",
+ "theme_color": "#0a5fd0",
+ "icons": [
+  {
+   "src": "img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

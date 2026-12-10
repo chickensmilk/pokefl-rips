@@ -2,10 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PokeFL Rips"><meta name="theme-color" content="#0a5fd0">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="icon" href="img/icon-192.png">
 <title>PokeFL Rips</title>
 <meta name="claude:search" content="A clickable phone-style demo of the PokeFL Rips app for opening digital card packs that hold real cards. Visitors browse a pack, see live odds and chase cards, swipe to tear the pack, reveal cards one at a time, keep pulls in a vault and request shipping. Dark navy look with ocean blue, sun yellow and foil glow, like a mobile pack-opening game.">
 <style>
+/* behaves like an app: no double-tap or pinch zoom, no rubber-band reload while ripping */
+html{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}body.ripping{overscroll-behavior:none}
 /* VOICE: confident collector shop, calm until a hit lands
    IDEA: a night-time card table — dark navy felt, the cards are the only light
    PICTURE: the foil pack and real card photos, large, with rarity glow
@@ -364,7 +368,8 @@ const card=(c,o={})=>c.img
   ?`<div class="card t-${c.tier} ${o.cls||''}"><img src="${o.big?c.img:c.img.replace('.webp','-s.webp')}" alt="${esc(c.n)}" loading="lazy" draggable="false"></div>`
   :`<div class="card plate cq t-${c.tier} ${o.cls||''}"><div class="pl"><i></i><b>${esc(c.n)}</b><small>${esc(c.s||'')}</small></div></div>`;
 const chaseRow=()=>GRAILS.map(g=>{const inn=S.grails.includes(g.n);return`<button class="chs" data-grail="${g.k}" aria-label="View ${esc(g.n)}">${card({...g,tier:'grail'})}<b>${'$'+g.v}</b><span>${esc(g.n)}</span></button>`}).join('');
-function coins(v,ms){if(!ac())return;loadSmp();if(!SMP.short)return;const d=ms/1000,n=v<5?2:v<20?3:v<100?5:7;for(let k=0;k<n;k++)play('short',k/n*d+Math.random()*.03,.34+.1*k/n,.94+Math.random()*.16);if(v>=20){play('long',d*.8,.4,1);sfx.ching(d)}}
+/* the coin sound Rich picked (Kenney RPG Audio, handleCoins, CC0), played whole and unaltered, once per count-up */
+let lastCoin=0;function coins(v,ms){if(!ac())return;loadSmp();const n=performance.now();if(!SMP.coins||n-lastCoin<250)return;lastCoin=n;play('coins',0,.6,1)}
 function countUp(el,v,ms=650,pre='',from=0,quiet){if(v>from&&!quiet)coins(v-from,ms);if(calm){el.textContent=pre+money(v);return}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=pre+money(from+(v-from)*e);if(p<1)requestAnimationFrame(f);else el.textContent=pre+money(v)};requestAnimationFrame(f)}
 let runSum=0;function addSum(v,ms){const a=runSum;runSum+=v;countUp($('#ripSumV'),runSum,ms||500,'',a,true)}
 
@@ -461,7 +466,7 @@ function clink(at,v){const a=ac();if(!a)return;const t=a.currentTime+at,k=.78+Ma
   const b1=.035+Math.random()*.03;strike(t+b1,g*.5,k*(1+(Math.random()-.5)*.03));if(Math.random()<.6)strike(t+b1+.02+Math.random()*.02,g*.25,k)}
 /* real coin recordings (Kenney RPG Audio, CC0) */
 const SMP={};let smpLoading=false;
-function loadSmp(){if(smpLoading||!AC)return;smpLoading=true;[['short','snd/coins-short.mp3'],['long','snd/coins-long.mp3']].forEach(([k,u])=>fetch(u).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>SMP[k]=buf).catch(()=>{}))}
+function loadSmp(){if(smpLoading||!AC)return;smpLoading=true;[['coins','snd/coins.mp3']].forEach(([k,u])=>fetch(u).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>SMP[k]=buf).catch(()=>{}))}
 function play(k,at=0,vol=.5,rate=1){const a=ac();if(!a)return false;loadSmp();if(!SMP[k])return false;const src=a.createBufferSource();src.buffer=SMP[k];src.playbackRate.value=rate;const g=a.createGain();g.gain.value=vol;src.connect(g).connect(HI);src.start(a.currentTime+at);return true}
 const sfx={
   tick:p=>noise(.03,4600+Math.random()*2600,3200,.11,3),
@@ -831,6 +836,7 @@ $('#gateYes').onclick=()=>{try{localStorage.setItem(KEY+'age','1')}catch(e){}$('
 window._demo={bigHit,S:()=>S,go,force:t=>{window._force=t},sess:()=>lastSess,url:()=>shareURL(lastSess)};
 render();
 const openShared=()=>{const s=fromHash();if(s){$('#v-big').classList.remove('on');lastSess=s;openRip({replay:s,quiet:true})}};openShared();addEventListener('hashchange',openShared);
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 }
 </script>
 </body>
