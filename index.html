@@ -708,7 +708,8 @@ $('#skipBtn').onclick=()=>{tearStop();if(cur){finish();return}if(pend)return;pen
 $('#ripAllBtn').onclick=()=>{if(cur||tearing||replayS||S.credits<2)return;ripN=Math.min(S.credits,50);$('#ripH').textContent=`Ripping ${ripN} packs`;$('#ripHelp').textContent=`All ${ripN*3} cards land in one stack`;$('#ripAllBtn').hidden=true;ac();startAuto()};
 $('#ripBtn').onclick=()=>openRip();$('#nextBtn').onclick=()=>{if(lastSess&&lastSess.shared){lastSess=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}go('home')}else ripOrShop()};
 $('#buyBtn').onclick=()=>{sfx.press();if(USER){/* real purchase: Shopify checkout, tagged with this account so the packs land here */
-    const v=VARIANT[BUND[bSel].p];if(v){window.open(`${SHOP}/cart/${v}:1?attributes[rips_uid]=${encodeURIComponent(USER.id)}`,'_blank','noopener');toast('Checkout opened in a new tab. Your packs appear here after you pay.',6000)}return}
+    const v=VARIANT[BUND[bSel].p];if(v){/* marker read by the store theme: after checkout, 'Continue shopping' lands on pokefl.com and is sent back here */
+      try{document.cookie='rips_return=1;domain=.pokefl.com;path=/;max-age=3600;SameSite=Lax;Secure'}catch(e){}window.open(`${SHOP}/cart/${v}:1?attributes[rips_uid]=${encodeURIComponent(USER.id)}`,'_blank','noopener');toast('Checkout opened in a new tab. Your packs appear here after you pay.',6000)}return}
   if(LIVE){toast('Sign in first so your packs land in your account.',5000);$('#acctBtn').onclick();return}
   S.credits+=BUND[bSel].p;save();render();coins(BUND[bSel].p*13,500)};
 
