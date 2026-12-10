@@ -403,10 +403,10 @@ function render(){
   $('#sPacks').textContent=S.credits;$('#sCards').textContent=un.length;$('#sVal').textContent=money(un.reduce((a,p)=>a+p.v,0));
   const srt=un.slice().sort((a,b)=>b.v-a.v),shown=srt.slice(0,vaultN);
   $('#pullGrid').innerHTML=un.length?shown.map(p=>`<button class="slot" data-card="${esc(p.id)}">${card(p)}<b>${money(p.v)}</b><span>${esc(p.n)}</span></button>`).join('')+(srt.length>vaultN?`<button class="btn ghost" id="moreBtn" style="grid-column:1/-1;font-size:18px">Show more · ${srt.length-vaultN} left</button>`:''):`<div class="empty" style="grid-column:1/-1">Your vault is empty.<br>Rip a pack to start your collection.</div>`;
-  $('#shipNote').textContent=un.length?(S.freeShip?'1 free shipment included':'Next shipment $4.99, or free with 5+ unshipped packs'):'';
+  $('#shipNote').textContent=un.length?(S.freeShip?'Your first shipment is free':shipFree(un)?'This shipment is free':'Next shipment $4.99. Free with 5+ unshipped packs or a big hit'):'';
   $('#toShip').hidden=!un.length;$('#toShip').parentElement.style.gridTemplateColumns=un.length?'auto 1fr':'1fr';
   $('#vaultRip').textContent=S.credits?`Rip a pack · ${S.credits} left`:'Get packs';
-  $('#shippedNote').textContent=S.shipments.length?`${plural(S.shipments.length,'shipment')} requested · ${S.shipments.reduce((a,s)=>a+s.n,0)} cards`:'';
+  $('#shippedNote').innerHTML=!S.shipments.length?'':S.shipments.some(x=>x.status)?S.shipments.slice().reverse().map(x=>`<div style="margin:4px 0">${esc(x.order||'Shipment')} · ${plural(x.n,'card')} · ${x.status==='shipped'?(/^https:\/\//.test(x.url||'')?`<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--y)">Shipped · track it</a>`:'Shipped'+(x.track?' · '+esc(x.track):'')):x.status==='review'?'On hold. We will email you':'Being packed'}</div>`).join(''):`${plural(S.shipments.length,'shipment')} requested · ${S.shipments.reduce((a,s)=>a+s.n,0)} cards`;
 }
 function go(v){if(v!=='pulls')vaultN=30;
   render();
@@ -730,19 +730,30 @@ $('#sheetClose').onclick=closeSheet;$('#sheet').onclick=e=>{if(e.target.id==='sh
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 
 /* ---------- shipping ---------- */
+/* same rule the server applies: first shipment, 5+ packs, or a Big Wave / Tidal Wave card ships free */
+function shipFree(un){return !!S.freeShip||new Set(un.map(p=>p.rip)).size>=5||un.some(p=>p.tier==='hit'||p.tier==='grail')}
 function shipView(){
   const un=S.pulls.filter(p=>!p.shipped);
   if(!un.length){$('#shipBody').innerHTML=`<div class="empty">Nothing to ship yet.<button class="btn gold" data-go="pack" style="margin-top:16px">Rip a pack</button></div>`;return}
   const top=un.slice().sort((a,b)=>b.v-a.v).slice(0,5),rot=[-16,-8,0,8,16].slice(0,top.length),off=(5-top.length)*4;
-  const packs=new Set(un.map(p=>p.rip)).size,free=S.freeShip||packs>=5;
+  const free=shipFree(un);
   $('#shipBody').innerHTML=`<div class="fan">${top.map((c,i)=>`<div style="transform:rotate(${rot[i]+off}deg)">${card(c)}</div>`).join('')}</div>
   <div class="sec sum"><div><span>Cards</span><b>${un.length}</b></div><div><span>Vault value</span><b>${money(un.reduce((a,p)=>a+p.v,0))}</b></div><div><span>Shipping</span><b style="color:${free?'#7ee2a1':'#fff'}">${free?'Free':'$4.99'}</b></div><div class="note">Ships in 1 to 2 business days. Big hits ship tracked and insured.</div></div>
-  <form id="shipForm" class="sec" novalidate><h3>Where to?</h3>
+  ${USER?`<div class="sec"><h3>Where to?</h3><p class="note" style="font-size:14px;margin:6px 0 12px">You enter your address at PokeFL checkout on the next screen. ${free?'This shipment is free.':'Shipping is $4.99.'} US addresses only for now.</p><div class="err" id="fErr" aria-live="polite"></div><button class="btn gold" id="shipGo">Ship ${plural(un.length,'card')}</button></div>`:`<form id="shipForm" class="sec" novalidate><h3>Where to?</h3>
   <label for="fN">Full name</label><input id="fN" autocomplete="name" required>
   <label for="fA">Street address</label><input id="fA" autocomplete="street-address" required>
   <div class="r3"><div><label for="fC">City</label><input id="fC" autocomplete="address-level2" required></div><div><label for="fS">State</label><input id="fS" autocomplete="address-level1" maxlength="2" required></div><div><label for="fZ">ZIP</label><input id="fZ" autocomplete="postal-code" inputmode="numeric" required></div></div>
-  <div class="err" id="fErr" aria-live="polite"></div><button class="btn gold">Ship ${plural(un.length,'card')}</button><p class="note" style="text-align:center;margin:10px 0 0">Shipping is not switched on yet. No address is stored or sent.</p></form>`;
-  $('#shipForm').onsubmit=e=>{e.preventDefault();if(USER){$('#fErr').textContent='Shipping is not switched on yet.';return}const f=['fN','fA','fC','fS','fZ'].map(i=>$('#'+i).value.trim());
+  <div class="err" id="fErr" aria-live="polite"></div><button class="btn gold">Ship ${plural(un.length,'card')}</button><p class="note" style="text-align:center;margin:10px 0 0">Practice mode. No address is stored or sent.</p></form>`}`;
+  if(USER){$('#shipGo').onclick=async()=>{const b=$('#shipGo');if(b.disabled)return;b.disabled=true;sfx.press();
+      const w=window.open('','_blank');/* opened inside the tap so the phone allows it; pointed at checkout once the server has built the shipment */
+      try{const{data,error}=await sb.rpc('ship_start');if(error)throw error;
+        try{document.cookie='rips_return=1;domain=.pokefl.com;path=/;max-age=3600;SameSite=Lax;Secure'}catch(e){}
+        const url=`${SHOP}/cart/${data.free?SHIPV.free:SHIPV.paid}:1?attributes[rips_ship]=${encodeURIComponent(data.shipment)}&attributes[rips_uid]=${encodeURIComponent(USER.id)}`;
+        shipPend=Date.now();if(w){try{w.opener=null}catch(e){}w.location=url}else location.href=url;
+        toast('Checkout opened. Your shipment is confirmed once you finish it.',7000)}
+      catch(e){if(w)w.close();$('#fErr').textContent=/nothing to ship/.test(String(e&&e.message))?'Nothing to ship right now.':'Could not start the shipment. Try again.';sfx.bad()}
+      b.disabled=false};return}
+  $('#shipForm').onsubmit=e=>{e.preventDefault();const f=['fN','fA','fC','fS','fZ'].map(i=>$('#'+i).value.trim());
     if(f.some(x=>!x)){$('#fErr').textContent='Fill in every field.';sfx.bad();return}if(!/^\d{5}$/.test(f[4])){$('#fErr').textContent='ZIP should be 5 digits.';sfx.bad();return}sfx.good();
     un.forEach(p=>p.shipped=true);S.shipments.push({n:un.length,free});if(S.freeShip)S.freeShip=0;save();render();
     $('#shipBody').innerHTML=`<div class="empty" style="color:var(--ink)"><h2 style="font-size:40px;text-transform:uppercase">On the way</h2><p style="color:var(--mut)">${plural(un.length,'card')} will ship in 1 to 2 business days. In the real app, tracking arrives by email.</p><button class="btn gold" data-go="pack" style="margin-top:10px">Keep ripping</button><button class="link" data-go="home">Home</button></div>`};
@@ -859,23 +870,32 @@ const openShared=()=>{const m=/^#rip=s~([0-9a-f-]{36})$/i.exec(location.hash);
   if(m&&sb){sb.rpc('shared_rip',{share:m[1]}).then(({data})=>{if(data&&data.cards&&data.cards.length)showShared({id:'shared',n:1,rips:[],shared:true,cards:data.cards.map((c,i)=>({id:'S'+i,n:c.name,s:c.set,v:c.value,img:c.img,tier:c.tier}))});else toast('That shared rip could not be found.')});return}
   const s=fromHash();if(s)showShared(s)};
 /* ---------- accounts. Signed in: packs, rips and the vault live on the server. Signed out: the local tryout on this device. ---------- */
-const SB_URL='https://bfnovfdtwpkaujryjhsr.supabase.co',SB_KEY='sb_publishable_FndIsSjdifRszKiygrgDCA_iVwbUF6G',SHOP='https://pokefl.com',VARIANT={1:'68867566207255',5:'68867566240023',10:'68867566272791'};
-let LOCAL=null,acctMsg='';
-async function refreshCredits(){if(!USER)return;const{data}=await sb.from('profiles').select('credits').maybeSingle();if(data&&USER&&!cur&&data.credits!==S.credits){const more=data.credits>S.credits;S.credits=data.credits;render();if(more){toast('Packs added. Ready to rip.');sfx.good()}}}
-async function loadServer(){const[p,pl]=await Promise.all([sb.from('profiles').select('credits').maybeSingle(),sb.from('pulls').select('id,rip_id,tier,value,shipped_at,cards(name,set_name,img),rips(share_id)').order('id',{ascending:true}).limit(1000)]);
-  if(p.error||pl.error)throw p.error||pl.error;const st=fresh();st.credits=p.data?p.data.credits:0;st.freeShip=0;
-  st.pulls=(pl.data||[]).map(r=>({id:'P'+r.id,rip:'#'+r.rip_id,share:r.rips&&r.rips.share_id,n:r.cards.name,s:r.cards.set_name,v:r.value,img:r.cards.img,tier:r.tier,shipped:!!r.shipped_at}));
+const SB_URL='https://bfnovfdtwpkaujryjhsr.supabase.co',SB_KEY='sb_publishable_FndIsSjdifRszKiygrgDCA_iVwbUF6G',SHOP='https://pokefl.com',VARIANT={1:'68867566207255',5:'68867566240023',10:'68867566272791'},SHIPV={free:'68897228488983',paid:'68897228521751'};
+let LOCAL=null,acctMsg='',ADMIN=false,shipPend=0;
+async function refreshCredits(){if(!USER)return;if(shipPend&&!$('#v-rip').classList.contains('on')){const was=S.shipments.length;try{await loadServer()}catch(e){}if(S.shipments.length>was){shipPend=0;toast('Shipment confirmed. We will pack your cards.',6000);sfx.good();if($('#v-ship')&&$('#v-ship').classList.contains('on'))shipView()}else if(Date.now()-shipPend>36e5)shipPend=0;return}const{data}=await sb.from('profiles').select('credits').maybeSingle();if(data&&USER&&!$('#v-rip').classList.contains('on')&&data.credits!==S.credits){const more=data.credits>S.credits;S.credits=data.credits;render();if(more){toast('Packs added. Ready to rip.');sfx.good()}}}
+async function loadServer(){const[p,pl,sh]=await Promise.all([sb.from('profiles').select('credits,is_admin').maybeSingle(),sb.from('pulls').select('id,rip_id,tier,value,shipped_at,shipment_id,cards(name,set_name,img),rips(share_id)').order('id',{ascending:true}).limit(1000),sb.from('shipments').select('id,status,cards,order_name,tracking,tracking_url,paid_at').in('status',['paid','review','shipped']).order('paid_at',{ascending:true})]);
+  if(p.error||pl.error||sh.error)throw p.error||pl.error||sh.error;const st=fresh();st.credits=p.data?p.data.credits:0;ADMIN=!!(p.data&&p.data.is_admin);
+  /* cards in a confirmed shipment have left the vault; the first shipment on an account is free */
+  const gone=new Set((sh.data||[]).map(x=>x.id));st.shipments=(sh.data||[]).map(x=>({n:x.cards,status:x.status,order:x.order_name,track:x.tracking,url:x.tracking_url}));st.freeShip=st.shipments.length?0:1;
+  st.pulls=(pl.data||[]).map(r=>({id:'P'+r.id,rip:'#'+r.rip_id,share:r.rips&&r.rips.share_id,n:r.cards.name,s:r.cards.set_name,v:r.value,img:r.cards.img,tier:r.tier,shipped:!!r.shipped_at||gone.has(r.shipment_id)}));
   const by={};st.pulls.forEach(c=>{(by[c.rip]=by[c.rip]||{id:c.rip,share:c.share,t:'',cards:[]}).cards.push(c)});st.rips=Object.values(by);S=st;vaultN=30;render()}
 async function onUser(u){if(u&&USER&&u.id===USER.id)return;if(u){if(!USER)LOCAL=S;USER=u;try{await sb.rpc('claim_orders')}catch(e){}try{await loadServer()}catch(e){toast('Could not load your account. Check your connection and reopen the app.')}}
   else{USER=null;if(LOCAL){S=LOCAL;LOCAL=null}render()}acctUI()}
 function acctUI(){$('#acctBtn').style.color=USER?'var(--y)':'';$('#acctBtn').setAttribute('aria-label',USER?'Account, signed in':'Sign in');$('#acctH').textContent=USER?'Your account':'Sign in';
-  $('#acctBody').innerHTML=!sb?`<p class="note" style="font-size:14px">Sign-in is unavailable right now. Reload and try again.</p>`:USER?`<p style="font-weight:700;word-break:break-all;margin:10px 0 4px">${esc(USER.email||'')}</p><p class="note" style="font-size:14px">${plural(S.credits,'pack')} · ${plural(S.pulls.filter(p=>!p.shipped).length,'card')} in your vault</p><button class="btn ghost" id="signOutBtn" style="font-size:18px;margin-top:12px;width:100%">Sign out</button>`
+  $('#acctBody').innerHTML=!sb?`<p class="note" style="font-size:14px">Sign-in is unavailable right now. Reload and try again.</p>`:USER?`<p style="font-weight:700;word-break:break-all;margin:10px 0 4px">${esc(USER.email||'')}</p><p class="note" style="font-size:14px">${plural(S.credits,'pack')} · ${plural(S.pulls.filter(p=>!p.shipped).length,'card')} in your vault</p>${ADMIN?'<button class="btn gold" id="packBtn" style="font-size:18px;margin-top:12px;width:100%">Shipments to pack</button>':''}<button class="btn ghost" id="signOutBtn" style="font-size:18px;margin-top:12px;width:100%">Sign out</button>`
   :`<p class="note" style="font-size:14px;margin:8px 0 12px">Enter your email and we will send you a sign-in link. No password needed. Use the same email you buy packs with.</p><form id="acctForm" novalidate><label for="acctEmail" style="display:block;text-align:left;font-weight:600;font-size:13px;margin-bottom:4px">Email</label><input id="acctEmail" type="email" autocomplete="email" inputmode="email" required style="width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);background:#ffffff14;color:#fff;font:inherit;font-size:16px"><div class="err" id="acctErr" aria-live="polite" style="min-height:20px;margin-top:6px">${esc(acctMsg)}</div><button class="btn gold" style="width:100%;margin-top:6px">Email me a sign-in link</button></form>`;
   const f=$('#acctForm');if(f)f.onsubmit=async e=>{e.preventDefault();const em=$('#acctEmail').value.trim(),er=$('#acctErr'),bt=f.querySelector('button');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.textContent='Enter a valid email address.';return}bt.disabled=true;er.textContent='Sending…';
     const{error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});bt.disabled=false;
     if(error){er.textContent=/rate|limit|seconds/i.test(error.message||'')?'Too many emails just now. Wait a minute and try again.':'Could not send the email. Try again.';return}
     $('#acctBody').innerHTML=`<p style="font-weight:700;margin:12px 0 4px">Check your email</p><p class="note" style="font-size:14px">We sent a sign-in link to ${esc(em)}. Open it on this device and you will come straight back here, signed in.</p>`};
+  const pk=$('#packBtn');if(pk)pk.onclick=packList;
   const so=$('#signOutBtn');if(so)so.onclick=async()=>{await sb.auth.signOut();$('#acct').hidden=true;toast('Signed out.')}}
+/* shop owner only: confirmed shipments with the cards the server says belong in each one */
+async function packList(){$('#acctH').textContent='To pack';$('#acctBody').innerHTML='<p class="note" style="font-size:14px">Loading…</p>';
+  const{data,error}=await sb.rpc('admin_shipments');
+  if(error){$('#acctBody').innerHTML='<p class="note" style="font-size:14px">Could not load shipments.</p>';return}
+  $('#acctBody').innerHTML=`<div style="max-height:62vh;overflow:auto;text-align:left;margin-top:8px">${data.length?data.map(x=>`<div class="sec" style="margin:0 0 10px"><div class="row"><h3 style="font-size:20px">${esc(x.order||'No order number')}</h3><span class="chip">${plural((x.cards||[]).length,'card')}</span></div><div class="note" style="word-break:break-all">${esc(x.email||'')}${x.status==='review'?' · <b style="color:#ffb4a8">ON HOLD: shipping fee not paid. Do not ship.</b>':''}</div>${(x.cards||[]).map(c=>`<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><img src="${esc(c.img.replace(/\.webp$/,c.tier==='hit'?'-s.webp':'.webp'))}" alt="" width="34" height="48" style="border-radius:4px;object-fit:cover;flex:none" loading="lazy"><div style="min-width:0"><div style="font-weight:700;font-size:14px">${esc(c.name)}</div><div class="note">${esc(c.set)} · ${money(c.value)}</div></div></div>`).join('')}${x.order_id?`<a class="link" style="display:inline-block;margin-top:10px;color:var(--y)" target="_blank" rel="noopener" href="https://admin.shopify.com/store/nr01ur-0p/orders/${encodeURIComponent(x.order_id)}">Open this order in Shopify</a>`:''}</div>`).join(''):'<p class="note" style="font-size:14px">Nothing waiting to be packed.</p>'}</div><button class="link" id="packBack">Back</button>`;
+  $('#packBack').onclick=acctUI}
 if(LIVE)$('#resetBtn').parentNode.hidden=true;
 $('#acctBtn').onclick=()=>{acctMsg='';acctUI();$('#acct').hidden=false;const i=$('#acctEmail');if(i)setTimeout(()=>i.focus(),50)};$('#acctClose').onclick=()=>$('#acct').hidden=true;
 try{if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>onUser(sess?sess.user:null),0))}}catch(e){sb=null}
