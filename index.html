@@ -351,17 +351,19 @@ const BUND=[{p:1,price:12.99},{p:5,price:59.99,bv:1},{p:10,price:114.99}];
 const SG=[['gholdengo','Gholdengo AR','MEGA Expansion 30th Celebration',1.76],['togekiss','Togekiss AR','MEGA Dream ex',1.46],['spiritomb',"Cynthia's Spiritomb AR",'MEGA Dream ex',1.61],['rotom','Fan Rotom AR','MEGA Dream ex',0.72],['marshadow','Marshadow AR','Mega Brave',2.37],['zamazenta','Zamazenta AR','Glory of Team Rocket',1.73],['lycanroc','Lycanroc AR','MEGA Expansion 30th Celebration',1.77],['alakazam','Alakazam AR','Mega Symphonia',2.77],['dreepy','Dreepy AR','MEGA Dream ex',1.16],
 /* added Dec 9: market price not yet checked, provisional $2 */
 ["dustox","Dustox AR","MEGA Dream ex",2],["silvally","Silvally AR","Abyss Eye",2],["dhelmise","Dhelmise AR","Abyss Eye",2],["steelix","Steelix AR","Mega Brave",2],["cutiefly","Cutiefly AR","Cyber Judge",2],["medicham","Medicham AR","MEGA Dream ex",2],["kommoo","Kommo-o AR","MEGA Expansion 30th Celebration",2],["toucannon","Toucannon AR","Abyss Eye",2],["zarude","Zarude AR","Abyss Eye",2],["toxtricity","Toxtricity AR","MEGA Expansion 30th Celebration",2],["heliolisk","Heliolisk AR","MEGA Dream ex",2],["obstagoon","Galarian Obstagoon AR","MEGA Dream ex",2],["fomantis","Fomantis AR","Abyss Eye",2],["orthworm","Orthworm AR","Snow Hazard",2],["budew","Budew AR","MEGA Dream ex",2],["magcargo","Ethan's Magcargo AR","MEGA Dream ex",2],["exeggutor","Alolan Exeggutor AR","MEGA Expansion 30th Celebration",2],["bronzor","Bronzor AR","Wild Force",2],["drakloak","Drakloak AR","MEGA Dream ex",2],["trevenant","Hop's Trevenant AR","MEGA Dream ex",2],["rotom2","Rotom AR","Heat Wave Arena",2],["meltan","Meltan AR","Cyber Judge",2],["scraggy","Scraggy AR","MEGA Expansion 30th Celebration",2],["snover","Snover AR","Mega Symphonia",2]].map(([k,n,s,m])=>({k,n,s:s+' · JP',m,v:up(m),img:'img/single-'+k+'.webp'}));
-const fresh=()=>({v:6,credits:5,left:Object.fromEntries(TIERS.map(t=>[t.k,t.n])),grails:GRAILS.map(g=>g.n),pulls:[],rips:[],shipments:[],next:1001,freeShip:1});
+/* on the real site packs only come from a paid order on a signed-in account; the free local packs are for previews only */
+const LIVE=location.hostname==='rips.pokefl.com';
+const fresh=()=>({v:6,credits:LIVE?0:5,left:Object.fromEntries(TIERS.map(t=>[t.k,t.n])),grails:GRAILS.map(g=>g.n),pulls:[],rips:[],shipments:[],next:1001,freeShip:1});
 let USER=null,sb=null;
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!S||!S.left)S=fresh();
+if(!S||!S.left||LIVE)S=fresh();
 if(S.v!==2){const old=c=>c.slab||/img\/(slab|card)-/.test(c.img||'');S.pulls=(S.pulls||[]).filter(c=>!old(c));S.rips=(S.rips||[]).filter(r=>!r.cards.some(old));S.v=2}
 if(S.v<3){const fix=c=>{const g=SG.find(x=>x.n===c.n)||GRAILS.find(x=>x.n===c.n);c.v=g?g.v:up(c.v)};S.pulls.forEach(fix);S.rips.forEach(r=>r.cards.forEach(fix));S.v=3}
 if(S.v<4){const fix=c=>{const g=GRAILS.find(x=>x.n===(OLDG[c.n]||c.n));if(g&&c.tier==='grail'){c.n=g.n;c.s=g.s;c.v=g.v;c.img=g.img}};S.grails=S.grails.map(n=>OLDG[n]||n);S.pulls.forEach(fix);S.rips.forEach(r=>r.cards.forEach(fix));S.v=4}
 {const fx=c=>{if(c.tier==='hit'&&!c.img){const h=HITS.find(x=>x.s===c.s&&(x.n===c.n||x.n.startsWith(c.n+' ')||(c.n==='Gengar (Prime)'&&x.k==='gengar-prime')));if(h){c.n=h.n;c.img=h.img}}};S.pulls.forEach(fx);S.rips.forEach(r=>r.cards.forEach(fx))}
 if(S.v<6)S=fresh();
 if(S.v<5){S.left=Object.fromEntries(TIERS.map(t=>[t.k,t.k==='grail'?S.grails.length:t.n]));S.v=5}
-const save=()=>{if(USER)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(USER||LIVE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rnd=(a,b)=>Math.ceil(a+Math.random()*(b-a));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const total=()=>1;const TSUM=TIERS.reduce((a,t)=>a+t.n,0);
@@ -707,6 +709,7 @@ $('#ripAllBtn').onclick=()=>{if(cur||tearing||replayS||S.credits<2)return;ripN=M
 $('#ripBtn').onclick=()=>openRip();$('#nextBtn').onclick=()=>{if(lastSess&&lastSess.shared){lastSess=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}go('home')}else ripOrShop()};
 $('#buyBtn').onclick=()=>{sfx.press();if(USER){/* real purchase: Shopify checkout, tagged with this account so the packs land here */
     const v=VARIANT[BUND[bSel].p];if(v){window.open(`${SHOP}/cart/${v}:1?attributes[rips_uid]=${encodeURIComponent(USER.id)}`,'_blank','noopener');toast('Checkout opened in a new tab. Your packs appear here after you pay.',6000)}return}
+  if(LIVE){toast('Sign in first so your packs land in your account.',5000);$('#acctBtn').onclick();return}
   S.credits+=BUND[bSel].p;save();render();coins(BUND[bSel].p*13,500)};
 
 /* ---------- card sheet ---------- */
@@ -871,6 +874,7 @@ function acctUI(){$('#acctBtn').style.color=USER?'var(--y)':'';$('#acctBtn').set
     if(error){er.textContent=/rate|limit|seconds/i.test(error.message||'')?'Too many emails just now. Wait a minute and try again.':'Could not send the email. Try again.';return}
     $('#acctBody').innerHTML=`<p style="font-weight:700;margin:12px 0 4px">Check your email</p><p class="note" style="font-size:14px">We sent a sign-in link to ${esc(em)}. Open it on this device and you will come straight back here, signed in.</p>`};
   const so=$('#signOutBtn');if(so)so.onclick=async()=>{await sb.auth.signOut();$('#acct').hidden=true;toast('Signed out.')}}
+if(LIVE)$('#resetBtn').parentNode.hidden=true;
 $('#acctBtn').onclick=()=>{acctMsg='';acctUI();$('#acct').hidden=false;const i=$('#acctEmail');if(i)setTimeout(()=>i.focus(),50)};$('#acctClose').onclick=()=>$('#acct').hidden=true;
 try{if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>onUser(sess?sess.user:null),0))}}catch(e){sb=null}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCredits()});addEventListener('focus',refreshCredits);
