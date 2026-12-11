@@ -232,7 +232,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 2px;
 .res .slot{width:28%;text-align:center}.res .best{width:38%}
 .slot b{display:block;margin-top:10px;font-variant-numeric:tabular-nums;font-size:15px}.slot span{display:block;font-size:12px;color:var(--mut);line-height:1.25}
 .total{margin-top:22px;text-align:center}.total .big{font-family:var(--disp);font-weight:800;font-style:italic;font-size:56px;line-height:1;font-variant-numeric:tabular-nums;color:var(--y);text-shadow:0 3px 8px #04102ecc,0 2px 22px #04102e}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 2px}.steps span{font-size:12px;font-weight:700;text-align:center;color:var(--mut);padding-top:8px;border-top:4px solid #ffffff2e}.steps span.on{color:#fff;border-top-color:var(--y)}.steps span.hold{color:#ffb4a8;border-top-color:#ff8a7a}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 2px}.prog span{font-size:12px;font-weight:700;text-align:center;color:var(--mut);padding-top:8px;border-top:4px solid #ffffff2e}.prog span.on{color:#fff;border-top-color:var(--y)}.prog span.hold{color:#ffb4a8;border-top-color:#ff8a7a}
 .shp summary{list-style:none;cursor:pointer}.shp summary::-webkit-details-marker{display:none}.shp .more{font-weight:700;color:var(--y)}.shp[open] .more{display:none}.shp .grid{margin-top:14px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px;margin-top:16px}.grid .slot{text-align:left}.grid button.slot{padding:0}
 </style>
@@ -414,7 +414,7 @@ function render(){
 const day=t=>{try{return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'})}catch(e){return''}};
 function shipCard(x){const cs=S.pulls.filter(p=>p.ship===x.id).sort((a,b)=>b.v-a.v),sent=x.status==='shipped',hold=x.status==='review',trk=/^https:\/\//.test(x.url||'');
   return `<details class="sec shp"><summary><div class="row"><h3>${esc(x.order||'Shipment')}</h3><span class="chip">${plural(cs.length||x.n,'card')} · ${money(cs.reduce((a,p)=>a+p.v,0))}</span></div>
-  <div class="steps"><span class="on">Requested${x.at?' '+day(x.at):''}</span><span class="${hold?'hold':'on'}">${hold?'On hold':sent?'Packed':'Being packed'}</span><span class="${sent?'on':''}">Shipped${sent&&x.sent?' '+day(x.sent):''}</span></div>
+  <div class="prog"><span class="on">Requested${x.at?' '+day(x.at):''}</span><span class="${hold?'hold':'on'}">${hold?'On hold':sent?'Packed':'Being packed'}</span><span class="${sent?'on':''}">Shipped${sent&&x.sent?' '+day(x.sent):''}</span></div>
   <div class="note" style="margin-top:8px">${hold?'There is a problem with this shipment. We will email you.':sent?(x.track?'Tracking '+esc(x.track):'On its way to you.'):'Ships in 1 to 2 business days.'} <span class="more">See the cards</span></div></summary>
   ${sent&&trk?`<a class="btn ghost" style="display:flex;align-items:center;justify-content:center;font-size:18px;margin-top:12px;text-decoration:none" target="_blank" rel="noopener" href="${esc(x.url)}">Track this shipment</a>`:''}
   <div class="grid">${cs.map(p=>`<button class="slot" data-card="${esc(p.id)}">${card(p)}<b>${money(p.v)}</b><span>${esc(p.n)}</span></button>`).join('')}</div></details>`}
