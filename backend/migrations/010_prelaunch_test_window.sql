@@ -12,3 +12,15 @@ $$;
 revoke execute on function public.tester_ok(text) from public;
 grant execute on function public.tester_ok(text) to anon, authenticated;
 -- public.rip(n): after taking the packs,  tb := tb or (select prelaunch from public.settings where id = 1);  then draws with private.draw_pack(tb).
+
+-- Testers named by the shop owner can buy from any device during the window (nothing to open or enter):
+--   insert into private.testers(email) values ('tester@example.com');
+create table private.testers(email text primary key, added_at timestamptz not null default now());
+revoke all on private.testers from public, anon, authenticated;
+create or replace function public.can_buy() returns boolean language sql stable security definer set search_path = '' as $$
+  select not (select prelaunch from public.settings where id = 1)
+      or exists (select 1 from public.profiles p where p.id = (select auth.uid())
+                 and (p.is_admin or exists (select 1 from private.testers t where lower(t.email) = lower(p.email))));
+$$;
+revoke execute on function public.can_buy() from public, anon;
+grant execute on function public.can_buy() to authenticated;
