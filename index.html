@@ -364,7 +364,7 @@ function applyPrices(rows){const by={};rows.forEach(r=>{by[r.id]=Number(r.value)
   [[SG,'s.'],[HITS,'h.'],[GRAILS,'g.']].forEach(([list,pre])=>list.forEach(c=>{const v=by[pre+c.k];if(v>0&&v!==c.v){c.v=v;n++}}));
   if(n){tierLabels();if(typeof render==='function')render()}return n}
 const LIVE=location.hostname==='rips.pokefl.com';
-/* pre-launch: while the server says sales are closed, buying is offered only on devices that opened the owner's tester link.
+/* pre-launch: while the server says sales are closed, buying is offered only in browsers the shop owner has signed in on.
    Closed is the starting assumption on the live site until the server answers. */
 let PRE=LIVE,TESTER=false;try{TESTER=!!localStorage.getItem('pokeflTester')}catch(e){}
 const canBuy=()=>!LIVE||!PRE||TESTER;
@@ -897,7 +897,7 @@ const SB_URL='https://bfnovfdtwpkaujryjhsr.supabase.co',SB_KEY='sb_publishable_F
 let LOCAL=null,acctMsg='',ADMIN=false,shipPend=0;
 async function refreshCredits(){if(!USER)return;if(shipPend&&!$('#v-rip').classList.contains('on')){const was=S.shipments.length;try{await loadServer()}catch(e){}if(S.shipments.length>was){shipPend=0;toast('Shipment confirmed. We will pack your cards.',6000);sfx.good();if($('#v-ship')&&$('#v-ship').classList.contains('on'))shipView()}else if(Date.now()-shipPend>36e5)shipPend=0;return}const{data}=await sb.from('profiles').select('credits').maybeSingle();if(data&&USER&&!$('#v-rip').classList.contains('on')&&data.credits!==S.credits){const more=data.credits>S.credits;S.credits=data.credits;render();if(more){toast('Packs added. Ready to rip.');sfx.good()}}}
 async function loadServer(){const[p,pl,sh]=await Promise.all([sb.from('profiles').select('credits,is_admin').maybeSingle(),sb.from('pulls').select('id,rip_id,tier,value,shipped_at,shipment_id,cards(name,set_name,img),rips(share_id)').order('id',{ascending:true}).limit(1000),sb.from('shipments').select('id,status,cards,order_name,tracking,tracking_url,paid_at,shipped_at').in('status',['paid','review','shipped']).order('paid_at',{ascending:true})]);
-  if(p.error||pl.error||sh.error)throw p.error||pl.error||sh.error;const st=fresh();st.credits=p.data?p.data.credits:0;ADMIN=!!(p.data&&p.data.is_admin);
+  if(p.error||pl.error||sh.error)throw p.error||pl.error||sh.error;const st=fresh();st.credits=p.data?p.data.credits:0;ADMIN=!!(p.data&&p.data.is_admin);if(ADMIN&&!TESTER)sb.rpc('owner_tester_code').then(r=>{if(r&&r.data){try{localStorage.setItem('pokeflTester',r.data)}catch(e){}TESTER=true;render()}},()=>{});
   /* cards in a confirmed shipment have left the vault; the first shipment on an account is free */
   const gone=new Set((sh.data||[]).map(x=>x.id));st.shipments=(sh.data||[]).map(x=>({id:x.id,n:x.cards,status:x.status,order:x.order_name,track:x.tracking,url:x.tracking_url,at:x.paid_at,sent:x.shipped_at}));st.freeShip=st.shipments.length?0:1;
   st.pulls=(pl.data||[]).map(r=>({id:'P'+r.id,rip:'#'+r.rip_id,share:r.rips&&r.rips.share_id,n:r.cards.name,s:r.cards.set_name,v:r.value,img:r.cards.img,tier:r.tier,ship:r.shipment_id,shipped:!!r.shipped_at||gone.has(r.shipment_id)}));
@@ -923,9 +923,9 @@ if(LIVE)$('#resetBtn').parentNode.hidden=true;
 $('#acctBtn').onclick=()=>{acctMsg='';acctUI();$('#acct').hidden=false;const i=$('#acctEmail');if(i)setTimeout(()=>i.focus(),50)};$('#acctClose').onclick=()=>$('#acct').hidden=true;
 try{if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);sb.from('cards').select('id,value').eq('active',true).then(r=>{if(r&&r.data)applyPrices(r.data)},()=>{});
   sb.from('settings').select('prelaunch').maybeSingle().then(r=>{if(r&&r.data){PRE=!!r.data.prelaunch;render()}},()=>{});
-  {const tq=new URLSearchParams(location.search).get('t');let st=null;try{st=localStorage.getItem('pokeflTester')}catch(e){}
-    if(tq){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
-    const code=tq||st;if(code)sb.rpc('tester_ok',{code}).then(r=>{const ok=r&&r.data===true;TESTER=ok;try{ok?localStorage.setItem('pokeflTester',code):localStorage.removeItem('pokeflTester')}catch(e){}if(ok&&tq)toast('Tester access is on for this device.',5000);render()},()=>{})}sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>onUser(sess?sess.user:null),0))}}catch(e){sb=null}
+  /* a browser the shop owner has signed in on keeps buying access while sales are closed to the public */
+  {let st=null;try{st=localStorage.getItem('pokeflTester')}catch(e){}
+    if(st)sb.rpc('tester_ok',{code:st}).then(r=>{const ok=r&&r.data===true;TESTER=ok;if(!ok)try{localStorage.removeItem('pokeflTester')}catch(e){}render()},()=>{})}sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>onUser(sess?sess.user:null),0))}}catch(e){sb=null}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCredits()});addEventListener('focus',refreshCredits);
 acctUI();openShared();addEventListener('hashchange',openShared);
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
