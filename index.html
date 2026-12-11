@@ -138,7 +138,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:10px 2px;
   </ul></div>
   <div class="row" style="margin-top:20px"><h3 style="font-size:28px;text-transform:uppercase"><span class="brush">Chase cards</span></h3><span class="chip"><b>5</b> to chase</span></div>
   <div class="scroller" id="chase" tabindex="0" aria-label="Chase cards"></div>
-  <div class="sec"><div class="row"><h3>Odds on every pack</h3><button class="link" data-go="odds" style="min-height:0">Full odds</button></div><table style="margin-top:6px"><thead><tr><th>Best card in a pack</th><th class="n">Chance</th></tr></thead><tbody id="oddsMini"></tbody></table></div>
+  <div class="sec"><div class="row"><h3>Odds on every pack</h3><button class="link" data-go="odds" style="min-height:0">Full odds</button></div><table style="margin-top:6px"><thead><tr><th>Best card in a pack</th><th class="n oddsCol">Chance</th></tr></thead><tbody id="oddsMini"></tbody></table></div>
   <div class="dock"><div class="two" id="packDock"><button class="btn ghost" id="buyBtn" style="width:auto;font-size:18px"></button><button class="btn gold" id="ripBtn"></button></div></div>
 </section>
 
@@ -308,7 +308,7 @@ form input{width:100%;font:16px var(--text);padding:12px 14px;border-radius:12px
 <section class="view" id="v-odds">
   <h1 class="title">Odds and fairness</h1>
 
-  <div class="sec"><h3>Odds on every pack</h3><table style="margin-top:6px"><thead><tr><th>Best card in a pack</th><th class="n">Chance</th></tr></thead><tbody id="oddsFull"></tbody></table></div>
+  <div class="sec"><h3>Odds on every pack</h3><table style="margin-top:6px"><thead><tr><th>Best card in a pack</th><th class="n oddsCol">Chance</th></tr></thead><tbody id="oddsFull"></tbody></table></div>
   <div class="row" style="margin-top:20px"><h3 style="font-size:24px;text-transform:uppercase">Chase cards you can pull</h3></div>
   <div class="scroller" id="grailsLeft" tabindex="0" aria-label="Chase cards you can pull"></div>
   <div class="sec"><h3>How every draw works</h3><div class="steps"><div><b>Fixed odds</b>Every pack has the same published chances. They never change from pack to pack.</div><div><b>Random</b>Each pack is drawn fresh. A chase pull picks one of the 5 chase cards at random.</div><div><b>Logged</b>Every rip gets an ID you can look up below.</div></div></div>
@@ -381,7 +381,10 @@ if(S.v<5){S.left=Object.fromEntries(TIERS.map(t=>[t.k,t.k==='grail'?S.grails.len
 const save=()=>{if(USER||LIVE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rnd=(a,b)=>Math.ceil(a+Math.random()*(b-a));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const total=()=>1;const TSUM=TIERS.reduce((a,t)=>a+t.n,0);
+const total=()=>1;let TSUM=TIERS.reduce((a,t)=>a+t.n,0);
+/* how the odds table states each tier: exact percentages, or rarity letters (C common, R rare, SR secret rare). Set on the server. */
+let ODDS='percent';
+const pct=n=>{const p=n/TSUM*100;return(p>=99.95&&p<100?p.toFixed(3):p>=10?p.toFixed(1):p>=0.1?p.toFixed(2).replace(/0$/,''):String(+p.toPrecision(2)))+'%'};
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 
@@ -406,9 +409,8 @@ function render(){
 
 
   $('#bund').innerHTML=BUND.map((b,i)=>{const sv=Math.round(b.p*12.99-b.price);return`<button data-b="${i}" class="${i===bSel?'on':''}" aria-pressed="${i===bSel}">${b.bv?'<span class="bv">MOST POPULAR</span>':''}<b>${plural(b.p,'pack')}</b><em>${price(b.price)}</em><small>${price(b.price/b.p)} each</small><small class="sv">${b.p>1?`Save $${sv}`:'&nbsp;'}</small></button>`}).join('');
-  const rows=TIERS.map(t=>`<tr><td><span class="dot t-${t.k}"></span>${t.l}</td><td class="n">${(t.n/TSUM*100).toFixed(1)}%</td>`);
-  $('#oddsMini').innerHTML=rows.map(r=>r+'</tr>').join('');
-  $('#oddsFull').innerHTML=rows.map(r=>r+'</tr>').join('');
+  const lab=ODDS==='labels',rows=TIERS.map((t,i)=>`<tr><td><span class="dot t-${t.k}"></span>${t.l}</td><td class="n">${lab?['C','R','SR'][i]:pct(t.n)}</td></tr>`).join('')+(lab?'<tr><td colspan="2" class="note" style="padding-top:8px">C common · R rare · SR secret rare</td></tr>':'');
+  $('#oddsMini').innerHTML=rows;$('#oddsFull').innerHTML=rows;document.querySelectorAll('.oddsCol').forEach(e=>e.textContent=lab?'Rarity':'Chance');
   const b=BUND[bSel],can=S.credits&&tl;
   $('#buyBtn').textContent=canBuy()?`+ ${plural(b.p,'pack')}`:'Opening soon';
   $('#buyBtn').className='btn '+(can?'ghost':'gold');$('#buyBtn').style.width=can?'auto':'100%';$('#buyBtn').style.fontSize=can?'18px':'';
@@ -922,7 +924,7 @@ async function packList(){$('#acctH').textContent='Shipments';$('#acctBody').inn
 if(LIVE)$('#resetBtn').parentNode.hidden=true;
 $('#acctBtn').onclick=()=>{acctMsg='';acctUI();$('#acct').hidden=false;const i=$('#acctEmail');if(i)setTimeout(()=>i.focus(),50)};$('#acctClose').onclick=()=>$('#acct').hidden=true;
 try{if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);sb.from('cards').select('id,value').eq('active',true).then(r=>{if(r&&r.data)applyPrices(r.data)},()=>{});
-  sb.from('settings').select('prelaunch').maybeSingle().then(r=>{if(r&&r.data){PRE=!!r.data.prelaunch;render()}},()=>{});
+  sb.from('settings').select('prelaunch,w_base,w_hit,w_grail,odds_display').maybeSingle().then(r=>{const d=r&&r.data;if(d){PRE=!!d.prelaunch;const w=[d.w_base,d.w_hit,d.w_grail];if(w.every(x=>x>=0)&&w[0]>0){w.forEach((x,i)=>TIERS[i].n=x);TSUM=w[0]+w[1]+w[2]}ODDS=d.odds_display==='labels'?'labels':'percent';render()}},()=>{});
   /* a browser the shop owner has signed in on keeps buying access while sales are closed to the public */
   {let st=null;try{st=localStorage.getItem('pokeflTester')}catch(e){}
     if(st)sb.rpc('tester_ok',{code:st}).then(r=>{const ok=r&&r.data===true;TESTER=ok;if(!ok)try{localStorage.removeItem('pokeflTester')}catch(e){}render()},()=>{})}sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>onUser(sess?sess.user:null),0))}}catch(e){sb=null}
