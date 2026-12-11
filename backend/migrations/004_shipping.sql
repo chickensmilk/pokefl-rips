@@ -98,7 +98,7 @@ begin
   return 'cancelled, cards back in vault';
 end $$;
 
--- Packing list for the shop owner: confirmed shipments with their server-verified cards.
+-- Packing list for the shop owner (superseded by 005: also returns shipments sent in the last 30 days).
 create or replace function public.admin_shipments() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 begin
