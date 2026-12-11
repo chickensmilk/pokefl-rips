@@ -340,13 +340,13 @@ form input{width:100%;font:16px var(--text);padding:12px 14px;border-radius:12px
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const price=v=>'$'+v.toFixed(2);
-const money=v=>'$'+(Number.isInteger(v)||v>=100?Math.round(v).toLocaleString():v.toFixed(2));
-const up=m=>Math.ceil(m-1e-9);
+const money=v=>'$'+(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const up=m=>Math.round(m*100)/100;/* values are exact to the cent; nothing is rounded up */
 const KEY='pokeflRipsDemo1';
-/* Market price (m): TCGplayer market, or PriceCharting ungraded where TCGplayer has none. Checked Dec 9 2026. Value shown = market rounded up to the next whole dollar. */
+/* Market price (m): TCGplayer market, or PriceCharting ungraded where TCGplayer has none. Checked Dec 9 2026. Value shown = that price, exact to the cent. On the live site the server's current prices replace these at load. */
 const GRAILS=[{k:'rayquaza',n:'Rayquaza V SR',s:'Blue Sky Stream · JP',m:713.88,src:'PriceCharting'},{k:'lugia',n:'Lugia V SR',s:'Paradigm Trigger · JP',m:512.50},{k:'charizard',n:'Charizard ex SAR',s:'Pokemon Card 151 · JP',m:336.35},{k:'umbreon',n:'Umbreon ex SAR',s:'Terastal Festival ex · JP',m:293.63},{k:'pikachu',n:'Pikachu ex SAR',s:'Super Electric Breaker · JP',m:264.57}].map(g=>({...g,v:up(g.m),img:'img/grail-'+g.k+'.webp'}));
 const OLDG={'Umbreon ex SIR':'Umbreon ex SAR','Rayquaza V Alt Art':'Rayquaza V SR','Lugia V Alt Art':'Lugia V SR','Charizard ex SIR':'Charizard ex SAR','Pikachu ex SIR':'Pikachu ex SAR'};
-const TIERS=[{k:'low',l:'Splash · 3 Art Rares, $1 to $5 each',n:940},{k:'hit',l:'Big Wave · a $21 to $69 card',n:50},{k:'grail',l:'Tidal Wave · a $265 to $714 chase card',n:10}];
+const TIERS=[{k:'low',l:'',n:940},{k:'hit',l:'',n:50},{k:'grail',l:'',n:10}];
 const SETS=['Prismatic Evolutions','Surging Sparks','Stellar Crown','Twilight Masquerade','Paldean Fates','151','Obsidian Flames','Journey Together','Destined Rivals'];
 /* Big Wave cards: TCGplayer market price checked Dec 9 2026 (Pikachu pair Dec 8). Art still to come. */
 const HITS=[['umbreon-vmax','Umbreon VMAX CSR 245/184','VMAX Climax',68.05],['zardbraixen-hr','Charizard & Braixen GX HR 075/064','Remix Bout',65.90],['mzard-ex','M Charizard EX 002/021','M Charizard-EX Mega Battle Deck',64.50],['mimikyu-vmax','Mimikyu VMAX CSR 234/184','VMAX Climax',59.87],['zard-vstar-hr','Charizard VSTAR HR 118/100','Star Birth',54.65],['sylveon-vmax','Sylveon VMAX CSR 232/184','VMAX Climax',53.78],['sylveon-v','Sylveon V CSR 231/184','VMAX Climax',53.69],['umbreon-v','Umbreon V CSR 244/184','VMAX Climax',52.48],['zard-ex-cp6','Charizard EX 012/087','20th Anniversary',50.00],['zardbraixen-sr','Charizard & Braixen GX SR 067/064','Remix Bout',48.12],['gengar-sar','Gengar ex SAR 131/103','MEGA 30th Celebration',44.63],['zard-v-sar','Charizard V SAR 211/172','VSTAR Universe',44.29],['zard-ur','Charizard ex UR 139/108','Ruler of the Black Flame',38.58],['gengar-prime','Gengar 150/103','MEGA 30th Celebration',34.92],['pz-tagbolt','Pikachu & Zekrom GX 031/095','Tag Bolt',27.54],['blaziken-vmax','Blaziken VMAX CSR 217/184','VMAX Climax',26.31],['blaziken-v','Blaziken V CSR 216/184','VMAX Climax',20.61]].map(([k,n,s,m])=>({k,n,s:s+' · JP',m,v:up(m),img:'img/hit-'+k+'.webp'}));
@@ -355,6 +355,14 @@ const SG=[['gholdengo','Gholdengo AR','MEGA Expansion 30th Celebration',1.76],['
 /* added Dec 9: market price not yet checked, provisional $2 */
 ["dustox","Dustox AR","MEGA Dream ex",2],["silvally","Silvally AR","Abyss Eye",2],["dhelmise","Dhelmise AR","Abyss Eye",2],["steelix","Steelix AR","Mega Brave",2],["cutiefly","Cutiefly AR","Cyber Judge",2],["medicham","Medicham AR","MEGA Dream ex",2],["kommoo","Kommo-o AR","MEGA Expansion 30th Celebration",2],["toucannon","Toucannon AR","Abyss Eye",2],["zarude","Zarude AR","Abyss Eye",2],["toxtricity","Toxtricity AR","MEGA Expansion 30th Celebration",2],["heliolisk","Heliolisk AR","MEGA Dream ex",2],["obstagoon","Galarian Obstagoon AR","MEGA Dream ex",2],["fomantis","Fomantis AR","Abyss Eye",2],["orthworm","Orthworm AR","Snow Hazard",2],["budew","Budew AR","MEGA Dream ex",2],["magcargo","Ethan's Magcargo AR","MEGA Dream ex",2],["exeggutor","Alolan Exeggutor AR","MEGA Expansion 30th Celebration",2],["bronzor","Bronzor AR","Wild Force",2],["drakloak","Drakloak AR","MEGA Dream ex",2],["trevenant","Hop's Trevenant AR","MEGA Dream ex",2],["rotom2","Rotom AR","Heat Wave Arena",2],["meltan","Meltan AR","Cyber Judge",2],["scraggy","Scraggy AR","MEGA Expansion 30th Celebration",2],["snover","Snover AR","Mega Symphonia",2]].map(([k,n,s,m])=>({k,n,s:s+' · JP',m,v:up(m),img:'img/single-'+k+'.webp'}));
 /* on the real site packs only come from a paid order on a signed-in account; the free local packs are for previews only */
+/* tier labels state the real price range of the cards in each tier, so they stay true when prices change */
+function tierLabels(){const rg=a=>{const v=a.map(c=>c.v);return money(Math.min(...v))+' to '+money(Math.max(...v))};
+  TIERS[0].l='Splash · 3 Art Rares, '+rg(SG)+' each';TIERS[1].l='Big Wave · a '+rg(HITS)+' card';TIERS[2].l='Tidal Wave · a '+rg(GRAILS)+' chase card'}
+tierLabels();
+/* current prices from the server (public), keyed 's.dustox', 'h.zard-ur', 'g.lugia' */
+function applyPrices(rows){const by={};rows.forEach(r=>{by[r.id]=Number(r.value)});let n=0;
+  [[SG,'s.'],[HITS,'h.'],[GRAILS,'g.']].forEach(([list,pre])=>list.forEach(c=>{const v=by[pre+c.k];if(v>0&&v!==c.v){c.v=v;n++}}));
+  if(n){tierLabels();if(typeof render==='function')render()}return n}
 const LIVE=location.hostname==='rips.pokefl.com';
 const fresh=()=>({v:6,credits:LIVE?0:5,left:Object.fromEntries(TIERS.map(t=>[t.k,t.n])),grails:GRAILS.map(g=>g.n),pulls:[],rips:[],shipments:[],next:1001,freeShip:1});
 let USER=null,sb=null;
@@ -376,7 +384,7 @@ const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const card=(c,o={})=>c.img
   ?`<div class="card t-${c.tier} ${o.cls||''}"><img src="${o.big?c.img:c.img.replace('.webp','-s.webp')}" alt="${esc(c.n)}" loading="lazy" draggable="false"></div>`
   :`<div class="card plate cq t-${c.tier} ${o.cls||''}"><div class="pl"><i></i><b>${esc(c.n)}</b><small>${esc(c.s||'')}</small></div></div>`;
-const chaseRow=()=>GRAILS.map(g=>{const inn=S.grails.includes(g.n);return`<button class="chs" data-grail="${g.k}" aria-label="View ${esc(g.n)}">${card({...g,tier:'grail'})}<b>${'$'+g.v}</b><span>${esc(g.n)}</span></button>`}).join('');
+const chaseRow=()=>GRAILS.map(g=>{const inn=S.grails.includes(g.n);return`<button class="chs" data-grail="${g.k}" aria-label="View ${esc(g.n)}">${card({...g,tier:'grail'})}<b>${money(g.v)}</b><span>${esc(g.n)}</span></button>`}).join('');
 /* the coin sound Rich picked (Kenney RPG Audio, handleCoins, CC0), played whole and unaltered, once per count-up */
 let lastCoin=0;function coins(v,ms){if(!ac())return;loadSmp();const n=performance.now();if(!SMP.coins||n-lastCoin<250)return;lastCoin=n;play('coins',0,.6,1)}
 function countUp(el,v,ms=650,pre='',from=0,quiet){if(v>from&&!quiet)coins(v-from,ms);if(calm){el.textContent=pre+money(v);return}const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=pre+money(from+(v-from)*e);if(p<1)requestAnimationFrame(f);else el.textContent=pre+money(v)};requestAnimationFrame(f)}
@@ -909,7 +917,7 @@ async function packList(){$('#acctH').textContent='Shipments';$('#acctBody').inn
   $('#packBack').onclick=acctUI}
 if(LIVE)$('#resetBtn').parentNode.hidden=true;
 $('#acctBtn').onclick=()=>{acctMsg='';acctUI();$('#acct').hidden=false;const i=$('#acctEmail');if(i)setTimeout(()=>i.focus(),50)};$('#acctClose').onclick=()=>$('#acct').hidden=true;
-try{if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>onUser(sess?sess.user:null),0))}}catch(e){sb=null}
+try{if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);sb.from('cards').select('id,value').eq('active',true).then(r=>{if(r&&r.data)applyPrices(r.data)},()=>{});sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>onUser(sess?sess.user:null),0))}}catch(e){sb=null}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCredits()});addEventListener('focus',refreshCredits);
 acctUI();openShared();addEventListener('hashchange',openShared);
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
