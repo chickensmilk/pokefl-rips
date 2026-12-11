@@ -364,6 +364,10 @@ function applyPrices(rows){const by={};rows.forEach(r=>{by[r.id]=Number(r.value)
   [[SG,'s.'],[HITS,'h.'],[GRAILS,'g.']].forEach(([list,pre])=>list.forEach(c=>{const v=by[pre+c.k];if(v>0&&v!==c.v){c.v=v;n++}}));
   if(n){tierLabels();if(typeof render==='function')render()}return n}
 const LIVE=location.hostname==='rips.pokefl.com';
+/* pre-launch: while the server says sales are closed, buying is offered only on devices that opened the owner's tester link.
+   Closed is the starting assumption on the live site until the server answers. */
+let PRE=LIVE,TESTER=false;try{TESTER=!!localStorage.getItem('pokeflTester')}catch(e){}
+const canBuy=()=>!LIVE||!PRE||TESTER;
 const fresh=()=>({v:6,credits:LIVE?0:5,left:Object.fromEntries(TIERS.map(t=>[t.k,t.n])),grails:GRAILS.map(g=>g.n),pulls:[],rips:[],shipments:[],next:1001,freeShip:1});
 let USER=null,sb=null;
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -406,7 +410,7 @@ function render(){
   $('#oddsMini').innerHTML=rows.map(r=>r+'</tr>').join('');
   $('#oddsFull').innerHTML=rows.map(r=>r+'</tr>').join('');
   const b=BUND[bSel],can=S.credits&&tl;
-  $('#buyBtn').textContent=`+ ${plural(b.p,'pack')}`;
+  $('#buyBtn').textContent=canBuy()?`+ ${plural(b.p,'pack')}`:'Opening soon';
   $('#buyBtn').className='btn '+(can?'ghost':'gold');$('#buyBtn').style.width=can?'auto':'100%';$('#buyBtn').style.fontSize=can?'18px':'';
   $('#ripBtn').hidden=!can;$('#packDock').style.gridTemplateColumns=can?'auto 1fr':'1fr';
   $('#ripBtn').textContent=`Rip now · ${S.credits} left`;
@@ -726,7 +730,7 @@ $('#shareBtn').onclick=()=>shareRip($('#copied'));
 $('#skipBtn').onclick=()=>{tearStop();if(cur){finish();return}if(pend)return;pend=true;ensureCur().then(()=>{pend=false;finish()}).catch(ripError)};
 $('#ripAllBtn').onclick=()=>{if(cur||tearing||replayS||S.credits<2)return;ripN=Math.min(S.credits,50);$('#ripH').textContent=`Ripping ${ripN} packs`;$('#ripHelp').textContent=`All ${ripN*3} cards land in one stack`;$('#ripAllBtn').hidden=true;ac();startAuto()};
 $('#ripBtn').onclick=()=>openRip();$('#nextBtn').onclick=()=>{if(lastSess&&lastSess.shared){lastSess=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}go('home')}else ripOrShop()};
-$('#buyBtn').onclick=()=>{sfx.press();if(USER){/* real purchase: Shopify checkout, tagged with this account so the packs land here */
+$('#buyBtn').onclick=()=>{sfx.press();if(!canBuy()){toast('Packs go on sale soon.',5000);return}if(USER){/* real purchase: Shopify checkout, tagged with this account so the packs land here */
     const v=VARIANT[BUND[bSel].p];if(v){/* marker read by the store theme: after checkout, 'Continue shopping' lands on pokefl.com and is sent back here */
       try{document.cookie='rips_return=1;domain=.pokefl.com;path=/;max-age=3600;SameSite=Lax;Secure'}catch(e){}window.open(`${SHOP}/cart/${v}:1?attributes[rips_uid]=${encodeURIComponent(USER.id)}`,'_blank','noopener');toast('Checkout opened in a new tab. Your packs appear here after you pay.',6000)}return}
   if(LIVE){toast('Sign in first so your packs land in your account.',5000);$('#acctBtn').onclick();return}
@@ -917,7 +921,11 @@ async function packList(){$('#acctH').textContent='Shipments';$('#acctBody').inn
   $('#packBack').onclick=acctUI}
 if(LIVE)$('#resetBtn').parentNode.hidden=true;
 $('#acctBtn').onclick=()=>{acctMsg='';acctUI();$('#acct').hidden=false;const i=$('#acctEmail');if(i)setTimeout(()=>i.focus(),50)};$('#acctClose').onclick=()=>$('#acct').hidden=true;
-try{if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);sb.from('cards').select('id,value').eq('active',true).then(r=>{if(r&&r.data)applyPrices(r.data)},()=>{});sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>onUser(sess?sess.user:null),0))}}catch(e){sb=null}
+try{if(window.supabase){sb=window.supabase.createClient(SB_URL,SB_KEY);sb.from('cards').select('id,value').eq('active',true).then(r=>{if(r&&r.data)applyPrices(r.data)},()=>{});
+  sb.from('settings').select('prelaunch').maybeSingle().then(r=>{if(r&&r.data){PRE=!!r.data.prelaunch;render()}},()=>{});
+  {const tq=new URLSearchParams(location.search).get('t');let st=null;try{st=localStorage.getItem('pokeflTester')}catch(e){}
+    if(tq){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}
+    const code=tq||st;if(code)sb.rpc('tester_ok',{code}).then(r=>{const ok=r&&r.data===true;TESTER=ok;try{ok?localStorage.setItem('pokeflTester',code):localStorage.removeItem('pokeflTester')}catch(e){}if(ok&&tq)toast('Tester access is on for this device.',5000);render()},()=>{})}sb.auth.onAuthStateChange((ev,sess)=>setTimeout(()=>onUser(sess?sess.user:null),0))}}catch(e){sb=null}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCredits()});addEventListener('focus',refreshCredits);
 acctUI();openShared();addEventListener('hashchange',openShared);
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
